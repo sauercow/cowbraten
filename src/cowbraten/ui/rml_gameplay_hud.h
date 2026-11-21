@@ -80,7 +80,6 @@ namespace cowui
                 shutdown(ctx);
                 return false;
             }
-            document->SetProperty("font-family", "Lato");
             root->SetProperty("display", "none");
             ammo_bar_root->SetProperty("display", "none");
             document->Show();

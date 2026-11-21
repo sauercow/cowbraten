@@ -62,6 +62,10 @@ int main()
           ui.find("RobotoMono-Regular.ttf") == std::string::npos &&
           ui.find("\"Legacy\"") != std::string::npos,
         "Legacy selection loads the Cowbraten 1.0.1 console typeface");
+    check(ui.find("CubeFallback-Regular.ttf") != std::string::npos &&
+          ui.find("LoadFontFace(cube_fallback, true") != std::string::npos &&
+          ui.find("&&\n           !Rml::LoadFontFace(") != std::string::npos,
+        "bundled Cube fallback covers missing glyphs and standalone installs");
     check(!icons.empty() && !atlas_1x.empty() && !atlas_2x.empty(),
         "load shared icon stylesheet and both sprite atlases");
     check(shell.find("href=\"../icons/icons.rcss\"") != std::string::npos &&

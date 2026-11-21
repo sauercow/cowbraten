@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdarg>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
@@ -14,6 +15,8 @@
 
 namespace fs = std::filesystem;
 using namespace cowui::demos;
+
+void conoutfv(int, const char *, va_list) {}
 
 namespace
 {
@@ -171,7 +174,8 @@ int main(int argc, char **argv)
         const fs::path temporary_spectator = root / "temporary-spectator.dmo";
         fixture(duel, "turbine", 3, 9 * 60000, {{"COW", 0}, {"Starman", 0}, {"Watcher A", 5}, {"Watcher B", 5}});
         fixture(match, "douze", 0, 22 * 60000, {{"Alpha", 0}, {"Bravo", 0}, {"Charlie", 0}, {"Observer", 5}});
-        fixture(shortdemo, "complex", 5, 90 * 1000, {{"Solo", 0}, {"Other", 0}});
+        fixture(shortdemo, "complex", 5, 90 * 1000,
+            {{std::string("\x83\x8A", 2), 0}, {"Other", 0}});
         fixture(rotation, "ot", 3, 4 * 60000, {{"One", 0}, {"Two", 0}, {"Three", 5}},
             {spectator_event(1, true), spectator_event(2, false)});
         fixture(temporary_spectator, "academy", 3, 3 * 60000, {{"Left", 0}, {"Right", 0}, {"Observer", 5}},
@@ -197,6 +201,15 @@ int main(int argc, char **argv)
         check(duel_entry && duel_entry->format == "DMO + HD", "detect compatible HD sidecar");
         check(duel_entry && duel_entry->server.find("Test Server") != std::string::npos, "index server origin");
         check(duel_entry && duel_entry->participants.size() == 4, "index participant names and roles");
+        const Entry *extended_entry = nullptr;
+        for(const Entry &entry : library.entries())
+            if(entry.name == "short.dmo") extended_entry = &entry;
+        check(extended_entry && !extended_entry->participants.empty() &&
+              extended_entry->participants[0].name == u8"áè",
+            "convert Cube participant metadata to UTF-8 at parse boundary");
+        Filter extended_filter; extended_filter.player = u8"áè";
+        check(library.query(extended_filter, SortKey::Name, true).size() == 1,
+            "search converted participant metadata as UTF-8");
         check(duel_entry && duel_entry->classification == Classification::ConfirmedDuel, "duel detection ignores extra spectators");
         check(match_entry && match_entry->classification == Classification::Normal, "three active players are not a duel");
         const Entry *rotation_entry = nullptr, *temporary_entry = nullptr;

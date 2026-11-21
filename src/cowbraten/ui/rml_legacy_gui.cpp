@@ -1,4 +1,5 @@
 #include "rml_legacy_gui.h"
+#include "sauer_text_bridge.h"
 
 #include <RmlUi/Core/Context.h>
 #include <RmlUi/Core/ElementDocument.h>
@@ -103,7 +104,7 @@ namespace cowui
     {
         capture_complete = true;
         capture_tab = -1;
-        menu_title = title ? title : "Menu";
+        menu_title = sauertext::utf8(title ? title : "Menu");
     }
 
     void RmlLegacyGui::control(LegacyGuiControlType type, int activation,
@@ -127,9 +128,15 @@ namespace cowui
         Row row;
         row.activation = activation; row.minimum = minimum; row.maximum = maximum;
         row.tab_index = capture_tab;
-        row.label = label ? label : ""; row.value = value ? value : "";
+        row.label = sauertext::utf8(label ? label : "");
+        const bool editable_text = type == LegacyGuiControlType::Field ||
+            type == LegacyGuiControlType::KeyField ||
+            type == LegacyGuiControlType::Editor;
+        row.value = editable_text
+            ? Rml::String(sauertext::utf8(value ? value : ""))
+            : Rml::String(value ? value : "");
         row.display_value = display_value && display_value[0]
-            ? display_value : row.value;
+            ? Rml::String(sauertext::utf8(display_value)) : row.value;
         row.icon = icon ? icon : ""; row.active = active;
         row.visible = type == LegacyGuiControlType::Tab ||
             capture_tab == selected_tab;
@@ -230,7 +237,18 @@ namespace cowui
         if(arguments.size() != 2) return;
         event.StopPropagation();
         const Rml::String value = arguments[1].Get<Rml::String>();
-        if(activatelegacygui(arguments[0].Get<int>(), value.c_str()))
+        const int activation = arguments[0].Get<int>();
+        bool editable_text = false;
+        for(const Row &row : rows)
+            if(row.activation == activation)
+            {
+                editable_text = row.field || row.editor;
+                break;
+            }
+        const std::string legacy_value = editable_text
+            ? sauertext::cube(value.c_str(), value.size())
+            : std::string(value.c_str(), value.size());
+        if(activatelegacygui(activation, legacy_value.c_str()))
             pending_refresh = true;
     }
 }

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "cube_text.h"
 #include "rml_render.h"
 
 #include <RmlUi/Core.h>
@@ -80,10 +81,11 @@ namespace cowui
         }
 
     private:
-        static void settext(Rml::Element *element, const std::string &value)
+        static void setcubetext(Rml::Element *element, const std::string &value)
         {
             if(!element) return;
-            const Rml::String encoded = Rml::StringUtilities::EncodeRml(value);
+            const Rml::String encoded = Rml::StringUtilities::EncodeRml(
+                plain_cube_text(value));
             if(element->GetInnerRML() != encoded) element->SetInnerRML(encoded);
         }
 
@@ -95,10 +97,10 @@ namespace cowui
             root->SetClass("cow-loading-compact", compact);
             caption_element->SetProperty("display", compact || caption.empty()
                 ? "none" : "block");
-            settext(caption_element, caption.empty() ? "LOADING" : caption);
+            setcubetext(caption_element, caption.empty() ? "LOADING" : caption);
 
             progress_card->SetProperty("display", show_progress ? "block" : "none");
-            settext(progress_text, text && text[0] ? text : "Working...");
+            setcubetext(progress_text, text && text[0] ? text : "Working...");
             const float percent = std::max(0.0f, std::min(value, 1.0f))*100.0f;
             progress_fill->SetProperty("width", Rml::CreateString("%.2f%%", percent));
             progress_fill->SetClass("cow-loading-indeterminate", value <= 0.0f);
@@ -115,8 +117,8 @@ namespace cowui
                     : Rml::String("?cowbraten-resource:") + mapshot;
                 mapshot_element->SetAttribute("src", resource);
             }
-            settext(map_name_element, map_name);
-            settext(map_info_element, map_info);
+            setcubetext(map_name_element, map_name);
+            setcubetext(map_info_element, map_info);
 
             document->Show();
             document->PullToFront();

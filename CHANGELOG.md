@@ -26,6 +26,13 @@ The third RmlUi release candidate completes the ordinary legacy-interface migrat
   RmlUi surfaces by converting engine text to UTF-8 at the UI boundary,
   including chat, console, Profile, scoreboard, frag feedback, demo playback,
   Administration, the game menu, and the server browser.
+- Complete the same Cube-to-UTF-8 boundary for demo-library metadata,
+  configurable legacy menus, text utilities, automatic ignore names, and
+  loading/map text, while preserving UTF-8 paths, resource identifiers, and
+  the system clipboard.
+- Bundle a licensed 249/249 Cube-glyph fallback and apply it consistently to
+  the gameplay HUD and frag feedback, without changing the legacy character
+  table, name limit, network protocol, or demo format.
 - Convert edited Profile names back to Sauer's native encoding before applying
   or saving them, and connect RmlUi text fields to the system clipboard so
   copy and paste work with external applications.

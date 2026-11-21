@@ -14,7 +14,7 @@ Current fork version: **1.1.0-rc.3**, based on **p1xbraten 9.0.0**. See the [cha
 ## 1.1.0-rc.3 highlights
 
 - A native, responsive RmlUi interface for the normal player flow: identity, game setup, servers, demos, settings, administration, utilities, map editing, in-game menus, chat, console, and scoreboard.
-- A shared application shell, semantic icon set, alternate visual theme, independent interface/text scaling, and selectable **Legacy** or **Lato** interface typography. Legacy uses Sauerbraten's own `packages/fonts/default.ttf`, matching the console and FPS text from the classic client.
+- A shared application shell, semantic icon set, alternate visual theme, independent interface/text scaling, and selectable **Legacy** or **Lato** interface typography. Legacy prefers Sauerbraten's own `packages/fonts/default.ttf`; a bundled Cube-complete fallback keeps all supported characters visible when that file is unavailable.
 - A rebuilt demo library with metadata, search and classification, favorites, recoverable trash, playback transport controls, and local demo visualization options including X-RAY and hitboxes.
 - Server favorites, profile presets and model-spoofing controls, safe autoexec profiles, automatic chat ignore rules, and typed administration actions.
 - Responsive gameplay overlays and scoreboard, including compact-screen behavior and a top-left feed that uses the available width while preserving minimap clearance.
@@ -481,7 +481,7 @@ All of these commands are admin-only. You can use these from cubescript or as a 
 
 Cowbraten is derived from [p1xbraten](https://github.com/sauerbraten/p1xbraten), created and maintained by **p1x**, and from [Cube 2: Sauerbraten](http://sauerbraten.org/). The engine, game, content, and the substantial upstream history remain the work of their respective authors and contributors. Cowbraten development also includes contributions present in this repository from **sauercow**, **Lazy-Apathy**, and **27thLiz**.
 
-The 1.1 interface is built with [RmlUi](https://github.com/mikke89/RmlUi) 6.3 and includes its upstream license in `src/third_party/RmlUi/LICENSE.txt`. Its Lato faces were designed by **Łukasz Dziedzic** and are distributed under the SIL Open Font License 1.1. The Legacy option uses the existing Sauerbraten `packages/fonts/default.ttf` asset (DejaVu Sans Condensed) rather than redistributing another copy. Cowbraten's semantic UI icons are original project assets released under CC0 1.0.
+The 1.1 interface is built with [RmlUi](https://github.com/mikke89/RmlUi) 6.3 and includes its upstream license in `src/third_party/RmlUi/LICENSE.txt`. Its Lato faces were designed by **Łukasz Dziedzic**, and the bundled Cube-complete fallback uses **Roboto Mono**; both are distributed under the SIL Open Font License 1.1 with notices in `data/cowbraten/ui/default/fonts/`. The Legacy option still prefers Sauerbraten's existing `packages/fonts/default.ttf` asset (DejaVu Sans Condensed). Cowbraten's semantic UI icons are original project assets released under CC0 1.0.
 
 Thank you to the players and testers who exercised the new interface, demo paths, display modes, and multiplayer behavior during the release-candidate cycle.
 

@@ -1,6 +1,8 @@
 #ifndef COWBRATEN_UI_SETTINGS_API_H
 #define COWBRATEN_UI_SETTINGS_API_H
 
+#include <string>
+
 namespace cowui
 {
     namespace settings
@@ -634,7 +636,7 @@ namespace cowui
             bool team_colored_names;
             bool auto_ignore_enabled;
             int auto_ignore_slot_count;
-            char auto_ignore_names[AutoIgnoreSlotCount][AutoIgnoreNameSize];
+            std::string auto_ignore_names[AutoIgnoreSlotCount];
         };
 
         struct AutoexecChoice

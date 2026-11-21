@@ -44,13 +44,14 @@ namespace cowui
                 slots = {};
                 return false; // Enables unmodified legacy fallback.
             }
-            document->SetProperty("font-family", "Lato");
             document->SetProperty("font-size", "18px");
             root->SetProperty("display", "none");
             root_visible = false;
             document->Show();
             return true;
         }
+
+        Rml::ElementDocument *getdocument() const { return document; }
 
         void sync(const FragFeedbackSnapshot &state)
         {

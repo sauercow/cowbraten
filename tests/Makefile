@@ -2,7 +2,7 @@ CXX ?= clang++
 CXXFLAGS ?= -std=c++17 -O2 -Wall -Wextra
 
 .PHONY: all run clean rmlui
-all: demo_library_tests demo_visualization_tests server_browser_ui_tests settings_ui_tests profile_ui_tests app_shell_tests game_menu_ui_tests game_setup_ui_tests system_ui_tests scoreboard_ui_tests hud_layout_tests utilities_ui_tests editor_ui_tests chat_ui_tests console_ui_tests console_text_tests legacy_route_tests loading_ui_tests test_frag_feedback_weapon_icons test_match_score_logic ui_update_tests
+all: character_compatibility_tests demo_library_tests demo_visualization_tests server_browser_ui_tests settings_ui_tests profile_ui_tests app_shell_tests game_menu_ui_tests game_setup_ui_tests system_ui_tests scoreboard_ui_tests hud_layout_tests utilities_ui_tests editor_ui_tests chat_ui_tests console_ui_tests console_text_tests legacy_route_tests loading_ui_tests test_frag_feedback_weapon_icons test_match_score_logic ui_update_tests
 
 RMLUI_BUILD ?= ../build/rmlui-x86_64-linux-Release
 
@@ -14,8 +14,19 @@ ui_update_tests: ui_update_tests.cpp $(RMLUI_BUILD)/librmlui.a
 
 $(RMLUI_BUILD)/librmlui.a: rmlui
 
-demo_library_tests: demo_library_tests.cpp ../src/cowbraten/ui/demo_library.cpp ../src/cowbraten/ui/demo_library.h
-	$(CXX) $(CXXFLAGS) -I../src/cowbraten/ui -o $@ demo_library_tests.cpp ../src/cowbraten/ui/demo_library.cpp -lz
+character_compatibility_tests: character_compatibility_tests.cpp ../src/shared/stream.cpp ../src/cowbraten/ui/sauer_text_bridge.cpp
+	$(CXX) $(CXXFLAGS) -DSTANDALONE -ffunction-sections -fdata-sections -fno-exceptions -fno-rtti \
+		-I../src/shared -I../src/engine -I../src/fpsgame -I../src/cowbraten \
+		-I../src/enet/include -I../src/cowbraten/ui $$(pkg-config --cflags freetype2) \
+		-o $@ character_compatibility_tests.cpp ../src/shared/stream.cpp \
+		../src/cowbraten/ui/sauer_text_bridge.cpp -Wl,--gc-sections -lz $$(pkg-config --libs freetype2)
+
+demo_library_tests: demo_library_tests.cpp ../src/cowbraten/ui/demo_library.cpp ../src/cowbraten/ui/demo_library.h ../src/cowbraten/ui/sauer_text_bridge.cpp
+	$(CXX) $(CXXFLAGS) -DSTANDALONE -ffunction-sections -fdata-sections \
+		-I../src/shared -I../src/engine -I../src/fpsgame -I../src/cowbraten \
+		-I../src/enet/include -I../src/cowbraten/ui -o $@ demo_library_tests.cpp \
+		../src/cowbraten/ui/demo_library.cpp ../src/cowbraten/ui/sauer_text_bridge.cpp \
+		../src/shared/stream.cpp -Wl,--gc-sections -lz
 
 demo_visualization_tests: demo_visualization_tests.cpp ../src/fpsgame/render.cpp ../src/cowbraten/demohd.cpp ../src/cowbraten/clientdemo.cpp ../src/engine/rendergl.cpp ../src/engine/rendermodel.cpp ../data/cowbraten/demoxray.cfg ../data/cowbraten/ui/default/screens/demo_player.rml ../data/cowbraten/ui/default/screens/demos.rml ../data/cowbraten/ui/default/styles/base.rcss ../data/cowbraten/ui/default/styles/demo_player.rcss ../src/cowbraten/ui/rml_demo_player.cpp ../src/cowbraten/ui/rml_demo_manager.cpp ../src/cowbraten/ui/sauer_demo_bridge.cpp
 	$(CXX) $(CXXFLAGS) -o $@ demo_visualization_tests.cpp
@@ -75,6 +86,7 @@ test_match_score_logic: test_match_score_logic.cpp ../src/cowbraten/ui/match_sco
 	$(CXX) $(CXXFLAGS) -o $@ test_match_score_logic.cpp
 
 run: all
+	./character_compatibility_tests
 	./demo_library_tests
 	./demo_visualization_tests
 	./server_browser_ui_tests
@@ -100,4 +112,4 @@ run: all
 	python3 session_monitor_tests.py
 
 clean:
-	$(RM) demo_library_tests demo_visualization_tests server_browser_ui_tests settings_ui_tests profile_ui_tests app_shell_tests game_menu_ui_tests game_setup_ui_tests system_ui_tests scoreboard_ui_tests hud_layout_tests utilities_ui_tests editor_ui_tests chat_ui_tests console_ui_tests console_text_tests legacy_route_tests loading_ui_tests test_frag_feedback_weapon_icons test_match_score_logic ui_update_tests
+	$(RM) character_compatibility_tests demo_library_tests demo_visualization_tests server_browser_ui_tests settings_ui_tests profile_ui_tests app_shell_tests game_menu_ui_tests game_setup_ui_tests system_ui_tests scoreboard_ui_tests hud_layout_tests utilities_ui_tests editor_ui_tests chat_ui_tests console_ui_tests console_text_tests legacy_route_tests loading_ui_tests test_frag_feedback_weapon_icons test_match_score_logic ui_update_tests

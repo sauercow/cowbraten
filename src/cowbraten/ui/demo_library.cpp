@@ -1,4 +1,5 @@
 #include "demo_library.h"
+#include "sauer_text_bridge.h"
 
 #include <zlib.h>
 
@@ -217,6 +218,12 @@ namespace cowui
                     return result;
                 }
 
+                std::string cube_string()
+                {
+                    const std::string value = string();
+                    return sauertext::utf8(value.c_str(), value.size());
+                }
+
                 void integers(int count) { while(count-- > 0 && !failed) integer(); }
             };
 
@@ -242,7 +249,7 @@ namespace cowui
                         case n_welcome: break;
                         case n_mapchange:
                         {
-                            entry.map = reader.string();
+                            entry.map = reader.cube_string();
                             const int mode = reader.integer();
                             reader.integer();
                             if(mode >= -3 && mode < -3 + int(std::size(mode_names)))
@@ -286,7 +293,7 @@ namespace cowui
                         case n_initclient:
                         {
                             const int cn = reader.integer();
-                            const std::string name = reader.string();
+                            const std::string name = reader.cube_string();
                             reader.string();
                             reader.integer();
                             update_participant(participants, cn, &name, nullptr);
@@ -296,14 +303,14 @@ namespace cowui
                         {
                             const int cn = reader.integer();
                             reader.integers(5);
-                            const std::string name = reader.string();
+                            const std::string name = reader.cube_string();
                             reader.string();
                             update_participant(participants, cn, &name, nullptr);
                             break;
                         }
                         case n_servmsg:
                         {
-                            const std::string message = reader.string();
+                            const std::string message = reader.cube_string();
                             const std::string prefix = "recorded on ";
                             const std::size_t begin = message.find(prefix), end = message.find(", starting at ");
                             if(begin != std::string::npos)
@@ -353,7 +360,7 @@ namespace cowui
                 }
                 else if(type == n_initclient)
                 {
-                    const int cn = reader.integer(); const std::string name = reader.string();
+                    const int cn = reader.integer(); const std::string name = reader.cube_string();
                     reader.string(); reader.integer();
                     if(!reader.failed && reader.cursor == reader.size) update_participant(participants, cn, &name, nullptr);
                 }
@@ -562,11 +569,14 @@ namespace cowui
             std::ifstream file(index_pathname);
             if(!file) return true;
             std::string line;
-            if(!std::getline(file, line) || line != "COWBRATEN_DEMO_INDEX\t1")
+            if(!std::getline(file, line) ||
+               (line != "COWBRATEN_DEMO_INDEX\t1" &&
+                line != "COWBRATEN_DEMO_INDEX\t2"))
             {
                 if(error) *error = "Ignoring incompatible demo index";
                 return true;
             }
+            const bool reindex_legacy_metadata = line == "COWBRATEN_DEMO_INDEX\t1";
             while(std::getline(file, line))
             {
                 const std::vector<std::string> f = split(line, '\t');
@@ -587,6 +597,36 @@ namespace cowui
                 const std::vector<std::string> participation = split(f[20], ',');
                 entry.active_participants = participation.empty() ? 0 : std::atoi(participation[0].c_str());
                 entry.peak_active = participation.size() < 2 ? 0 : std::atoi(participation[1].c_str());
+                if(reindex_legacy_metadata)
+                {
+                    std::error_code ec;
+                    if(fs::is_regular_file(entry.path, ec))
+                    {
+                        Entry indexed;
+                        std::string ignored;
+                        index_path(entry.path, indexed, &ignored);
+                        indexed.id = entry.id;
+                        indexed.original_path = entry.original_path;
+                        indexed.deleted_date = entry.deleted_date;
+                        indexed.favorite = entry.favorite;
+                        indexed.trashed = entry.trashed;
+                        if(entry.classification_source == ClassificationSource::Manual)
+                        {
+                            indexed.classification = entry.classification;
+                            indexed.classification_source = entry.classification_source;
+                        }
+                        entry = std::move(indexed);
+                    }
+                    else
+                    {
+                        // Never expose ambiguous legacy bytes as UTF-8. A
+                        // missing demo cannot be reindexed, so omit only the
+                        // protocol-derived metadata and preserve file state.
+                        entry.map.clear();
+                        entry.server.clear();
+                        entry.participants.clear();
+                    }
+                }
                 records.push_back(std::move(entry));
             }
             return true;
@@ -602,7 +642,7 @@ namespace cowui
                 if(error) *error = "Cannot write demo index";
                 return false;
             }
-            file << "COWBRATEN_DEMO_INDEX\t1\n";
+            file << "COWBRATEN_DEMO_INDEX\t2\n";
             for(const Entry &entry : records)
             {
                 file << percent_encode(entry.id) << '\t' << percent_encode(entry.path) << '\t'

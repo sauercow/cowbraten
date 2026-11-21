@@ -32,6 +32,8 @@ int main()
         "../src/cowbraten/ui/sauer_utility_bridge.cpp");
     const std::string bridge_header = readfile(
         "../src/cowbraten/ui/sauer_utility_bridge.h");
+    const std::string api = readfile(
+        "../src/cowbraten/ui/utility_api.cpp");
     const std::string ui = readfile("../src/cowbraten/ui/ui.cpp");
     const std::string shell = readfile(
         "../data/cowbraten/ui/default/templates/app_shell.rml");
@@ -52,6 +54,11 @@ int main()
           bridge.find("SDL_GetClipboardText") != std::string::npos &&
           bridge.find("SDL_SetClipboardText") != std::string::npos,
         "legacy bridge retains native file, execution, and clipboard behavior");
+    check(api.find("copycubetext") != std::string::npos &&
+          api.find("sauertext::utf8") != std::string::npos &&
+          api.find("sauertext::cube(text)") != std::string::npos &&
+          api.find("readclipboard(copytext") != std::string::npos,
+        "Utilities convert file and script text without converting SDL clipboard");
     check(bridge.find("filename[0] == '/'") != std::string::npos &&
           bridge.find("strstr(filename, \"..\")") != std::string::npos &&
           bridge.find("strchr(filename, ':')") != std::string::npos,

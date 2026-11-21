@@ -1,6 +1,7 @@
 #include "settings_api.h"
 
 #include "sauer_settings_bridge.h"
+#include "sauer_text_bridge.h"
 
 #include <cstring>
 
@@ -2766,14 +2767,8 @@ namespace cowui
             result.auto_ignore_enabled = source.auto_ignore_enabled;
             result.auto_ignore_slot_count = source.auto_ignore_slot_count;
             for(int slot = 0; slot < Chat::AutoIgnoreSlotCount; ++slot)
-            {
-                std::strncpy(
-                    result.auto_ignore_names[slot],
-                    source.auto_ignore_names[slot],
-                    Chat::AutoIgnoreNameSize - 1
-                );
-                result.auto_ignore_names[slot][Chat::AutoIgnoreNameSize - 1] = '\0';
-            }
+                result.auto_ignore_names[slot] =
+                    sauertext::utf8(source.auto_ignore_names[slot]);
         }
 
         bool readchat(Chat &result)
@@ -2829,8 +2824,9 @@ namespace cowui
         bool writeautoignorename(int slot, const char *name, Chat &result)
         {
             sauersettings::Chat legacy = {};
+            const std::string encoded = sauertext::cube(name);
             const bool accepted =
-                sauersettings::writeautoignorename(slot, name, legacy);
+                sauersettings::writeautoignorename(slot, encoded.c_str(), legacy);
             if(!accepted)
             {
                 readchat(result);

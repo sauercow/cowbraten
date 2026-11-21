@@ -33,6 +33,8 @@ int main()
     const std::string client = readfile("../src/fpsgame/client.cpp");
     const std::string bridge = readfile(
         "../src/cowbraten/ui/sauer_settings_bridge.cpp");
+    const std::string settings_api = readfile(
+        "../src/cowbraten/ui/settings_api.cpp");
     const std::string game = readfile("../src/fpsgame/fps.cpp");
     const std::string engine = readfile("../src/engine/main.cpp");
     const std::string world = readfile("../src/engine/world.cpp");
@@ -97,6 +99,10 @@ int main()
     check(client.find("VARFP(autoignoreenabled") != std::string::npos &&
           client.find("SVARFP(autoignorename5") != std::string::npos,
         "Auto Ignore configuration is persistent and engine-native");
+    check(settings_api.find("sauertext::utf8(source.auto_ignore_names") !=
+              std::string::npos &&
+          settings_api.find("sauertext::cube(name)") != std::string::npos,
+        "Auto Ignore converts names at both RmlUi boundaries");
     check(client.find("case N_INITCLIENT") != std::string::npos &&
           client.find("case N_SWITCHNAME") != std::string::npos &&
           client.find("checkautoignore(d);") != std::string::npos,

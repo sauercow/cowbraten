@@ -823,11 +823,28 @@ namespace cowui
             return false;
         }
 
-        if(!Rml::LoadFontFace(
-            "packages/fonts/default.ttf",
-            "Legacy",
-            Rml::Style::FontStyle::Normal,
+        const char *cube_fallback =
+            "data/cowbraten/ui/default/fonts/CubeFallback-Regular.ttf";
+        if(!Rml::LoadFontFace(cube_fallback, true,
             Rml::Style::FontWeight::Normal))
+        {
+            Rml::Shutdown();
+            render_interface.shutdowngl();
+            return false;
+        }
+
+        // Keep the package font when it exists, but a standalone Cowbraten
+        // install must not depend on an external Sauer data tree.
+        if(!Rml::LoadFontFace(
+               "packages/fonts/default.ttf",
+               "Legacy",
+               Rml::Style::FontStyle::Normal,
+               Rml::Style::FontWeight::Normal) &&
+           !Rml::LoadFontFace(
+               cube_fallback,
+               "Legacy",
+               Rml::Style::FontStyle::Normal,
+               Rml::Style::FontWeight::Normal))
         {
             Rml::Shutdown();
             render_interface.shutdowngl();
@@ -1454,6 +1471,8 @@ namespace cowui
         {
             frag_feedback_attempted = true;
             frag_feedback_ready = frag_feedback_model.init(context);
+            if(frag_feedback_ready)
+                applyinterfacepreferences(frag_feedback_model.getdocument());
         }
         if(frag_feedback_ready)
             // Keep death notifications visible even when deathscore automatically

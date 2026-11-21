@@ -1,7 +1,6 @@
 /* Presentation of P1x's existing fragmessage queue. Position, size,
    stack direction and fade are controlled from the original HUD settings. */
 body {
-    font-family: Lato;
     font-size: 18px;
     margin: 0;
     padding: 0;
