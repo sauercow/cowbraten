@@ -64,21 +64,28 @@
 
             <div class="admin-clients panel">
                 <div class="admin-clients-heading">
-                    <span>Players</span><small>{{ client_count }} connected</small>
+                    <span>Players</span><small>Right-click for actions  /  {{ client_count }} connected</small>
                 </div>
                 <div class="admin-client-list">
-                    <div class="admin-client" data-for="client : clients">
+                    <div class="admin-client" data-for="client : clients" data-event-mousedown="player_action(client.client_num, 0, ev.button)">
                         <div class="admin-client-identity">
                             <strong>{{ client.name }}{{ client.local ? ' (you)' : '' }}</strong>
                             <span>CN {{ client.client_num }} // {{ client.team }} // {{ client.role }} // {{ client.version }}</span>
                         </div>
                         <div class="admin-client-actions" data-if="!client.local">
-                            <button data-event-click="toggle_spectator(client.client_num)">
-                                {{ client.spectator ? 'Unspectate' : 'Spectate' }}</button>
-                            <button data-if="team_mode" data-event-click="switch_team(client.client_num)">Team</button>
-                            <button data-event-click="toggle_master(client.client_num)">
-                                {{ client.master ? 'Take master' : 'Give master' }}</button>
-                            <button class="admin-danger" data-event-click="kick_client(client.client_num)">Kick</button>
+                            <button data-event-click="player_action(client.client_num, 0)"><i class="cb-ico cb-ico-ellipsis cb-ico--sm"></i></button>
+                            <div class="admin-client-actions" data-if="selected_player == client.client_num">
+                                <button data-event-click="player_action(client.client_num, 1)">{{ client.saved ? 'Remove friend' : 'Add friend' }}</button>
+                                <button data-event-click="player_action(client.client_num, 2)">{{ client.marked ? 'Unhighlight' : 'Highlight' }}</button>
+                            </div>
+                            <div class="admin-client-actions" data-if="selected_player != client.client_num">
+                                <button data-event-click="toggle_spectator(client.client_num)">
+                                    {{ client.spectator ? 'Unspectate' : 'Spectate' }}</button>
+                                <button data-if="team_mode" data-event-click="switch_team(client.client_num)">Team</button>
+                                <button data-event-click="toggle_master(client.client_num)">
+                                    {{ client.master ? 'Take master' : 'Give master' }}</button>
+                                <button class="admin-danger" data-event-click="kick_client(client.client_num)">Kick</button>
+                            </div>
                         </div>
                     </div>
                     <div class="admin-empty" data-if="client_count == 0">No players are available.</div>

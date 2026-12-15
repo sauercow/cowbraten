@@ -354,6 +354,8 @@ void checkresolver()
 
 static int lastreset = 0;
 
+namespace social { void receive(serverinfo &si, ucharbuf &packet); }
+
 void checkpings()
 {
     if(pingsock==ENET_SOCKET_NULL) return;
@@ -374,6 +376,7 @@ void checkpings()
         loopv(servers) if(addr.host == servers[i]->address.host && addr.port == servers[i]->address.port) { si = servers[i]; break; }
         if(si)
         {
+            if(!millis) { social::receive(*si, p); continue; }
             if(!si->checkattempt(millis)) continue;
             millis = si->decodeping(millis);
         }

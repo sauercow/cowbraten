@@ -1,5 +1,6 @@
 #include "rml_system.h"
 
+#include "../friends.h"
 #include "cube_text.h"
 #include "rml_action.h"
 
@@ -20,6 +21,8 @@ namespace cowui
         bool valid = true;
         if(auto row = constructor.RegisterStruct<ClientRow>())
             valid = row.RegisterMember("client_num", &ClientRow::client_num) &&
+                row.RegisterMember("saved", &ClientRow::saved) &&
+                row.RegisterMember("marked", &ClientRow::marked) &&
                 row.RegisterMember("name", &ClientRow::name) &&
                 row.RegisterMember("team", &ClientRow::team) &&
                 row.RegisterMember("role", &ClientRow::role) &&
@@ -31,6 +34,8 @@ namespace cowui
 
         valid = valid &&
             constructor.RegisterArray<std::vector<ClientRow>>() &&
+            constructor.Bind("selected_player", &selected) &&
+            constructor.BindEventCallback("player_action", &RmlSystem::playeraction, this) &&
             constructor.Bind("clients", &clients) &&
             constructor.Bind("section_admin", &section_admin) &&
             constructor.Bind("section_about", &section_about) &&
@@ -74,6 +79,8 @@ namespace cowui
 
     void RmlSystem::activate(int section)
     {
+        selected = -1;
+        model.DirtyVariable("selected_player");
         if(section >= 0) setsection(section);
         update_frame = 0;
         refresh();
@@ -110,6 +117,9 @@ namespace cowui
         {
             ClientRow row;
             row.client_num = client.client_num;
+            int marks = social::clientmarks(client.client_num);
+            row.saved = marks & social::Friend;
+            row.marked = marks & social::Highlight;
             row.name = plain_cube_text(client.name);
             row.team = client.team.empty()
                 ? Rml::String("No team")
@@ -125,6 +135,12 @@ namespace cowui
                     (client.spectator ? "Spectator" : "Player"));
             next.push_back(row);
         }
+        if(selected >= 0)
+        {
+            bool present = false;
+            for(const auto &row : next) if(row.client_num == selected && row.name == selected_name) present = true;
+            if(!present) { selected = -1; model.DirtyVariable("selected_player"); }
+        }
         if(next != clients)
         {
             clients.swap(next);
@@ -137,6 +153,31 @@ namespace cowui
         model.DirtyVariable("team_mode");
         model.DirtyVariable("master_mode");
         model.DirtyVariable("server_name");
+    }
+
+    void RmlSystem::playeraction(Rml::DataModelHandle, Rml::Event &event, const Rml::VariantList &args)
+    {
+        if(args.size() < 2) return;
+        int cn = args[0].Get<int>(-1), op = args[1].Get<int>();
+        if(args.size() == 3 && args[2].Get<int>() != 1) return;
+        event.StopPropagation();
+        for(const auto &row : clients) if(row.client_num == cn && !row.local)
+        {
+            if(!op)
+            {
+                selected = selected == cn ? -1 : cn;
+                selected_name = row.name;
+                model.DirtyVariable("selected_player");
+            }
+            else if(selected == cn)
+            {
+                bool ok = social::toggleclient(cn, sauertext::cube(selected_name.c_str()).c_str(), op);
+                status = ok ? "Player preferences updated." : "Player changed or nickname is ambiguous.";
+                model.DirtyVariable("status");
+                refresh();
+            }
+            return;
+        }
     }
 
     void RmlSystem::setsection(int value)

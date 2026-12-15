@@ -4,6 +4,8 @@
 #include "rml_console.h"
 #include "rml_render.h"
 #include "rml_file.h"
+#include "rml_friends.h"
+#include "../friends.h"
 #include "rml_server_browser.h"
 #include "rml_scoreboard.h"
 #include "rml_frag_feedback.h"
@@ -78,6 +80,7 @@ namespace cowui
     static RmlActionRouter action_router;
     static RmlChat chat_model;
     static RmlConsole console_model;
+    static RmlFriends friends_model;
     static RmlServerBrowser server_browser;
     static RmlScoreboard scoreboard_model;
     static RmlFragFeedback frag_feedback_model;
@@ -151,6 +154,7 @@ namespace cowui
             "data/cowbraten/ui/default/screens/editor.rml",
             nullptr
         },
+        { ScreenId::Friends, "data/cowbraten/ui/default/screens/friends.rml", nullptr },
         {
             ScreenId::Servers,
             "data/cowbraten/ui/default/screens/servers.rml",
@@ -388,6 +392,13 @@ namespace cowui
         if(active_screen && active_screen->id == ScreenId::GameMenu &&
            sauerinput::canclosemenu())
             full_menu_from_game = true;
+    }
+
+    static void showfriends(Rml::Event &event)
+    {
+        event.StopPropagation();
+        preservegamemenubackstack();
+        show(ScreenId::Friends);
     }
 
     static void showserverbrowser(Rml::Event &event)
@@ -916,6 +927,7 @@ namespace cowui
            !action_router.registeraction(
                "navigation.editor",
                showeditorscreen) ||
+           !action_router.registeraction("navigation.friends", showfriends) ||
            !action_router.registeraction(
                "navigation.servers",
                showserverbrowser) ||
@@ -933,6 +945,7 @@ namespace cowui
                quitapplication) ||
            !chat_model.init(context) ||
            !console_model.init(context) ||
+           !friends_model.init(context) ||
            !server_browser.init(context, action_router) ||
            !scoreboard_model.init(context, action_router) ||
            !(match_score_hud_ready = match_score_hud_model.init(context)) ||
@@ -966,6 +979,7 @@ namespace cowui
             gameplay_hud_model.shutdown(context);
             gameplay_hud_ready = false;
             scoreboard_model.shutdown(context);
+            friends_model.shutdown(context);
             server_browser.shutdown(context);
             console_model.shutdown(context);
             chat_model.shutdown(context);
@@ -1036,6 +1050,7 @@ namespace cowui
             gameplay_hud_model.shutdown(context);
             gameplay_hud_ready = false;
             scoreboard_model.shutdown(context);
+            friends_model.shutdown(context);
             server_browser.shutdown(context);
             console_model.shutdown(context);
             chat_model.shutdown(context);
@@ -1484,6 +1499,7 @@ namespace cowui
         chat_model.update(
             active_screen != nullptr,
             sauerinput::fullconsoleactive());
+        social::tick();
         console_model.update();
 
         const bool player_input = demo_player.receivesinput();
@@ -1495,6 +1511,7 @@ namespace cowui
         {
             if(active_screen->id == ScreenId::Servers)
                 server_browser.update();
+            else if(active_screen->id == ScreenId::Friends) friends_model.update();
             else if(active_screen->id == ScreenId::Demos)
                 demo_manager.update();
             else if(active_screen->id == ScreenId::Profile)
@@ -1677,6 +1694,7 @@ namespace cowui
 
         if(id == ScreenId::Servers)
             server_browser.activate();
+        else if(id == ScreenId::Friends) friends_model.activate();
         else if(id == ScreenId::Demos)
             demo_manager.activate();
         else if(id == ScreenId::Settings)

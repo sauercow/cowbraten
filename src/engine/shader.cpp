@@ -24,6 +24,7 @@ void loadshaders()
     standardshaders = true;
     execfile("data/glsl.cfg");
     execfile("data/cowbraten/demoxray.cfg");
+    execfile("data/cowbraten/player_highlight.cfg");
     standardshaders = false;
 
     nullshader = lookupshaderbyname("null");

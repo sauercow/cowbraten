@@ -56,10 +56,16 @@ int main()
         "both toggles fail closed outside the demo-only guard");
     check(engine.find("demoxraysnapdepth();") != std::string::npos &&
           engine.find("demoxraydraw();") != std::string::npos &&
-          model.find("if(demoxraypass)") != std::string::npos &&
+          model.find("if(playerhighlightpass || demoxraypass)") != std::string::npos &&
           shader.find("demoxraymodel") != std::string::npos &&
           shader.find("demoxrayedge") != std::string::npos,
         "X-RAY renders hidden model outlines from the scene depth");
+    const std::string highlight = readfile("../data/cowbraten/player_highlight.cfg");
+    check(highlight.find("step(gl_FragCoord.z, scene)") != std::string::npos &&
+          highlight.find("texture2D(tex0, texcoord0).a < 0.5") != std::string::npos &&
+          engine.find("if(game::demoxrayactive()) drawplayeredges(false)") != std::string::npos &&
+          engine.find("if(game::havehighlights()) drawplayeredges(true)") != std::string::npos,
+        "highlight tests scene depth at the output pixel and keeps the demo pass separate");
     check(demohd.find("static const int sides = 24") != std::string::npos &&
           demohd.find("d->o.z - d->eyeheight") != std::string::npos &&
           demohd.find("d->o.z + d->aboveeye") != std::string::npos &&

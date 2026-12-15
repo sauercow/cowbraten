@@ -38,6 +38,7 @@ namespace cowui
         System,
         Utilities,
         Editor,
+        Friends,
         Servers,
         Demos,
         Settings,

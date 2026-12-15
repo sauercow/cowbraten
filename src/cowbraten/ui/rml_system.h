@@ -27,6 +27,7 @@ namespace cowui
         {
             int client_num = -1;
             Rml::String name, team, role, version;
+            bool saved = false, marked = false;
             bool spectator = false, master = false, local = false;
 
             bool operator==(const ClientRow &other) const
@@ -34,6 +35,7 @@ namespace cowui
                 return client_num == other.client_num && name == other.name &&
                     team == other.team && role == other.role && version == other.version &&
                     spectator == other.spectator && master == other.master &&
+                    saved == other.saved && marked == other.marked &&
                     local == other.local;
             }
         };
@@ -42,6 +44,9 @@ namespace cowui
         void setsection(int value);
         void setmastermode(Rml::DataModelHandle, Rml::Event &,
             const Rml::VariantList &);
+        void playeraction(Rml::DataModelHandle, Rml::Event &, const Rml::VariantList &);
+        int selected = -1;
+        Rml::String selected_name;
         void kick(Rml::DataModelHandle, Rml::Event &,
             const Rml::VariantList &);
         void togglespectator(Rml::DataModelHandle, Rml::Event &,

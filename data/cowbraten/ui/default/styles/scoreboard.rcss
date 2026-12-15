@@ -827,3 +827,10 @@ body
         font-size: 0.6875rem;
     }
 }
+
+.score-name .score-star,
+.scoreboard-spectator .score-star
+{
+    flex: none;
+    image-color: #FFD057;
+}

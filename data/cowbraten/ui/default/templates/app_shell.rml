@@ -26,6 +26,10 @@
                         <span class="cb-ico cb-ico-gamepad cb-ico--md app-nav-icon"></span>
                         <span class="app-nav-label">Play</span>
                     </button>
+                    <button class="nav-item app-nav-item app-nav-friends" onclick="navigation.friends">
+                        <span class="cb-ico cb-ico-users cb-ico--md app-nav-icon"></span>
+                        <span class="app-nav-label">Friends</span>
+                    </button>
                     <button class="nav-item app-nav-item app-nav-profile" onclick="navigation.profile">
                         <span class="cb-ico cb-ico-user cb-ico--md app-nav-icon"></span>
                         <span class="app-nav-label">Profile / Identity</span>

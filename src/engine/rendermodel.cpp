@@ -803,34 +803,35 @@ static inline int cullmodel(model *m, const vec &center, float radius, int flags
     return 0;
 }
 
-static void renderdemoxraymodel(const char *mdl, int anim, const vec &o,
+static void renderplayermask(const char *mdl, int anim, const vec &o,
     float yaw, float pitch, dynent *d, modelattach *attachments,
     int basetime, int basetime2)
 {
     if(anim&ANIM_RAGDOLL) return;
     model *m = loadmodel(mdl);
     if(!m) return;
-    modelattach weapon[2];
+    modelattach parts[5];
     int count = 0;
-    if(attachments) for(int i = 0; attachments[i].tag; ++i)
-        if(attachments[i].name && !strcmp(attachments[i].tag, "tag_weapon"))
-        {
-            weapon[0] = attachments[i];
-            weapon[0].m = loadmodel(attachments[i].name);
-            if(weapon[0].m) count = 1;
-            break;
-        }
+    if(attachments) for(int i = 0; attachments[i].tag && count < 4; ++i)
+    {
+        const modelattach &part = attachments[i];
+        if(!part.name || (demoxraypass && strcmp(part.tag, "tag_weapon"))) continue;
+        model *attached = loadmodel(part.name);
+        if(!attached) continue;
+        parts[count] = part;
+        parts[count++].m = attached;
+    }
     m->startrender();
     m->render(anim|ANIM_NOSKIN, basetime, basetime2, o, yaw, pitch, d,
-        count ? weapon : NULL, vec(1, 1, 1), vec(0, 0, 1), 1);
+        count ? parts : NULL, vec(1, 1, 1), vec(0, 0, 1), 1);
     m->endrender();
 }
 
 void rendermodel(entitylight *light, const char *mdl, int anim, const vec &o, float yaw, float pitch, int flags, dynent *d, modelattach *a, int basetime, int basetime2, float trans)
 {
-    if(demoxraypass)
+    if(playerhighlightpass || demoxraypass)
     {
-        renderdemoxraymodel(mdl, anim, o, yaw, pitch, d, a, basetime, basetime2);
+        renderplayermask(mdl, anim, o, yaw, pitch, d, a, basetime, basetime2);
         return;
     }
     if(shadowmapping && !(flags&(MDL_SHADOW|MDL_DYNSHADOW))) return;

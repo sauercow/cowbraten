@@ -221,7 +221,8 @@ struct animmodel : model
             if(as->cur.anim&ANIM_NOSKIN)
             {
                 if(enablealphablend) { glDisable(GL_BLEND); enablealphablend = false; }
-                if(demoxraypass) SETMODELSHADER(b, demoxraymodel);
+                if(playerhighlightpass) SETMODELSHADER(b, playerhighlightmask);
+                else if(demoxraypass) SETMODELSHADER(b, demoxraymodel);
                 else if(shadowmapping) SETMODELSHADER(b, shadowmapcaster);
                 else /*if(as->cur.anim&ANIM_SHADOW)*/ SETMODELSHADER(b, notexturemodel);
                 return;

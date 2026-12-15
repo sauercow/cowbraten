@@ -32,7 +32,7 @@ int main()
     const std::string icons = readfile(root + "icons/icons.rcss");
     const std::string atlas_1x = readfile(root + "icons/atlas/cowbraten-icons-24.png");
     const std::string atlas_2x = readfile(root + "icons/atlas/cowbraten-icons-48.png");
-    const char *screen_names[] = { "games", "servers", "demos", "profile",
+    const char *screen_names[] = { "games", "friends", "servers", "demos", "profile",
         "settings", "system", "utilities", "editor" };
 
     check(!shell.empty() && !style.empty(), "load shared application shell");
@@ -123,7 +123,7 @@ int main()
 
     const char *global_actions[] =
     {
-        "navigation.games", "navigation.servers", "navigation.demos",
+        "navigation.games", "navigation.friends", "navigation.servers", "navigation.demos",
         "navigation.profile", "navigation.settings", "navigation.about",
         "navigation.utilities", "navigation.editor", "navigation.close",
         "navigation.back", "navigation.exit"

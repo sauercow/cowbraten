@@ -47,6 +47,10 @@ enum { UNRESOLVED = 0, RESOLVING, RESOLVED };
 
 struct serverinfo : pingattempts
 {
+    struct Player { int cn, ping, received; char name[16]; };
+    vector<Player> roster;
+    int rosterrequest = -1;
+
     enum
     {
         WAITING = INT_MAX,
@@ -88,6 +92,8 @@ struct serverinfo : pingattempts
     {
         clearpings();
         attr.setsize(0);
+        roster.shrink(0);
+        rosterrequest = -1;
         numplayers = 0;
     }
 

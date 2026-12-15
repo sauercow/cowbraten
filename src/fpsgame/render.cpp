@@ -1,4 +1,5 @@
 #include "game.h"
+#include "../cowbraten/friends.h"
 
 struct spawninfo { const extentity *e; float weight; };
 extern float gatherspawninfos(dynent *d, int tag, vector<spawninfo> &spawninfos);
@@ -294,8 +295,22 @@ namespace game
         return offset;
     }
 
+    static vector<fpsent *> highlighted;
+    bool havehighlights() { return !highlighted.empty(); }
+
+    void renderhighlights()
+    {
+        loopv(highlighted)
+        {
+            fpsent *d = highlighted[i];
+            int team = teamskins || m_teammode ? (isteam(player1->team, d->team) ? 1 : 2) : 0;
+            renderplayer(d, getplayermodelinfo(d), team, 1, false);
+        }
+    }
+
     void rendergame(bool mainpass)
     {
+        if(mainpass) highlighted.shrink(0);
         if(mainpass) ai::render();
 
         if(intermission)
@@ -316,6 +331,8 @@ namespace game
             int team = 0;
             if(teamskins || m_teammode) team = isteam(player1->team, d->team) ? 1 : 2;
             renderplayer(d, getplayermodelinfo(d), team, 1, mainpass);
+            if(mainpass && d->state == CS_ALIVE && social::highlights() &&
+               (social::clientmarks(d->clientnum) & social::Highlight)) highlighted.add(d);
 
             vec dir = vec(d->o).sub(camera1->o);
             float dist = dir.magnitude();
@@ -356,6 +373,9 @@ namespace game
 #endif
 
         endmodelbatches();
+        // Skip the full-screen pass when the main renderer culled all marked players.
+        if(mainpass) loopvrev(highlighted)
+            if(highlighted[i]->lastrendered != lastmillis) highlighted.remove(i);
     }
 
     VARP(hudgun, 0, 1, 1);

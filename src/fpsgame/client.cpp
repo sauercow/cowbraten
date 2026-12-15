@@ -1,3 +1,4 @@
+#include "../cowbraten/friends.h"
 #include "game.h"
 #include "weaponstats.h"
 
@@ -1649,6 +1650,7 @@ namespace game
                     if(needclipboard >= 0) needclipboard++;
                     broadcastp1xbratenversion();
                 }
+                social::changedname(d->clientnum, text);
                 copystring(d->name, text, MAXNAMELEN+1);
                 filternonalphanum(text, text, MAXNAMELEN);
                 copystring(d->alphanumname, text, MAXNAMELEN);
@@ -1668,6 +1670,7 @@ namespace game
                     if(strcmp(text, d->name))
                     {
                         if(!isignored(d->clientnum)) conoutf("%s is now known as %s", colorname(d), colorname(d, text));
+                        social::changedname(d->clientnum, text);
                         copystring(d->name, text, MAXNAMELEN+1);
                         filternonalphanum(text, text, MAXNAMELEN);
                         copystring(d->alphanumname, text, MAXNAMELEN);

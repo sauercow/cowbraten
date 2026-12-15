@@ -168,6 +168,7 @@ body
     color: var(--color-text);
 }
 
+.app-page-friends .app-nav-friends,
 .app-page-games .app-nav-games,
 .app-page-servers .app-nav-servers,
 .app-page-demos .app-nav-demos,
@@ -182,6 +183,7 @@ body
     color: var(--color-primary);
 }
 
+.app-page-friends .app-nav-friends .app-nav-icon,
 .app-page-games .app-nav-games .app-nav-icon,
 .app-page-servers .app-nav-servers .app-nav-icon,
 .app-page-demos .app-nav-demos .app-nav-icon,
@@ -352,4 +354,11 @@ body
     {
         padding-top: 8dp;
     }
+}
+
+@media (max-height: 640dp)
+{
+    .app-sidebar { padding: 10dp 16dp; overflow-y: auto; }
+    .app-sidebar .app-nav-item { height: 32dp; line-height: 30dp; }
+    .app-sidebar .app-navigation { gap: 2dp; }
 }

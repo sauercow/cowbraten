@@ -1,0 +1,67 @@
+<rml>
+<head>
+    <title>Friends</title>
+    <link type="text/template" href="../templates/app_shell.rml" />
+    <link type="text/rcss" href="../styles/base.rcss" />
+    <link type="text/rcss" href="../styles/controls.rcss" />
+    <link type="text/rcss" href="../styles/friends.rcss" />
+</head>
+<body template="app-shell" class="app-page-friends" data-model="friends_list">
+    <div class="friends-page">
+        <div class="friends-top">
+            <div class="friends-heading"><small>Players</small><strong>Friends</strong></div>
+            <div class="friends-count">{{ counts }}</div>
+            <button class="button" data-class-is-selected="enabled" data-event-click="social('enable')">
+                <i class="cb-ico cb-ico-eye cb-ico--sm"></i>Player Highlight {{ enabled ? 'On' : 'Off' }}
+            </button>
+            <button class="button" data-event-click="social('refresh')"><i class="cb-ico cb-ico-refresh cb-ico--sm"></i>Refresh</button>
+        </div>
+        <div class="friends-search">
+            <input class="text-input" type="text" placeholder="Search players or enter an exact nickname" maxlength="15"
+                data-value="search" data-event-change="social('search', ev.value)" />
+            <button class="button button-primary" data-if="editing == ''" data-event-click="social('add')">
+                <i class="cb-ico cb-ico-user-plus cb-ico--sm"></i>Add friend</button>
+            <button class="button" data-if="editing == ''" data-event-click="social('highlight')">Toggle highlight</button>
+            <button class="button button-primary friend-rename" data-if="editing != ''" data-event-click="social('rename')">Update {{ editing }}</button>
+            <button class="button" data-if="editing != ''" data-event-click="social('cancel')">Cancel</button>
+        </div>
+        <div class="friends-warning" data-if="message != ''">{{ message }}</div>
+        <div class="friends-tabs">
+            <button data-class-active="!browse" data-event-click="social('saved')">Saved players</button>
+            <button data-class-active="browse" data-event-click="social('browse')">All players</button>
+            <span>Search includes public rosters</span>
+        </div>
+        <div class="friends-table panel">
+            <div class="friends-row friends-labels">
+                <div class="friend-name">Player</div><div class="friend-location">Server</div>
+                <div class="friend-ping">Ping</div><div class="friend-seen">Last seen</div><div class="friend-actions"><span>Actions</span></div>
+            </div>
+            <div class="friends-scroll">
+                <div class="friends-row" data-for="person : people">
+                    <div class="friend-name">
+                        <strong>{{ person.name }}</strong>
+                        <small data-class-online="person.online" data-class-duplicate="person.duplicate">{{ person.status }}</small>
+                    </div>
+                    <div class="friend-location"><strong>{{ person.server }}</strong><small>{{ person.detail }}</small></div>
+                    <div class="friend-ping">{{ person.ping }}</div>
+                    <div class="friend-seen">{{ person.last }}</div>
+                    <div class="friend-actions">
+                        <button data-event-click="social('friend', person.name)" data-class-gold="person.saved">
+                            <i class="cb-ico cb-ico-star cb-ico--sm"></i><span>{{ person.saved ? 'Remove' : 'Add' }}</span></button>
+                        <button data-class-gold="person.marked" data-event-click="social('highlight', person.name)">
+                            <i class="cb-ico cb-ico-eye cb-ico--sm"></i><span>{{ person.marked ? 'Unmark' : 'Highlight' }}</span></button>
+                        <button class="friend-edit" data-attrif-disabled="!person.saved &amp;&amp; !person.marked" data-event-click="social('edit', person.name)"><i class="cb-ico cb-ico-pencil cb-ico--sm"></i></button>
+                        <button class="friend-join" data-attrif-disabled="person.endpoint == ''" data-event-click="social('join', person.name, person.endpoint)"><span>Join</span></button>
+                    </div>
+                </div>
+                <div class="friends-empty" data-if="empty">
+                    <i class="cb-ico cb-ico-users cb-ico--xl"></i>
+                    <strong>{{ search != '' ? 'No matching players' : browse ? 'No players found' : 'No saved players yet' }}</strong>
+                    <span>Enter an exact nickname above or choose a player from a public server.</span>
+                </div>
+            </div>
+        </div>
+        <div class="friends-help">Names are case-sensitive and may be shared. Use the pencil to update a saved nickname. Offline means the player was not found on reporting servers.</div>
+    </div>
+</body>
+</rml>

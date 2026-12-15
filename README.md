@@ -105,6 +105,14 @@ If you do not want to use the cowbraten menus, run `/usecowbratenmenus 0`.
 To restore the original legacy menu declarations for compatibility, enable **Settings → Advanced → Autoexec → Legacy menu fallback** and restart, or set `/loadlegacymenus 1` before the next launch.
 
 
+### Friends and player highlights
+
+Open **Friends** below **Play**, or use `/ui_friends`. Search public rosters or enter an exact nickname to save someone offline. **Join** uses the server browser's existing connection path. The ping shown belongs to the player. Last seen is the most recent observation by this client, in local time. Servers without public ExtInfo rosters and players on unlisted servers can appear offline.
+
+In **Players / about**, right-click a player or use the three-dot button. **Add friend** and **Highlight** work independently. Either mark adds a gold star to the scoreboard. The global **Player Highlight** switch (`/playerhighlight 0` or `1`) controls yellow outlines on visible models while preserving individual choices.
+
+Sauerbraten nicknames are case-sensitive and do not establish identity. Cowbraten follows an unambiguous nickname change during a live connection. Use the pencil to update a saved name after reconnecting. Duplicate names in a match suppress both marks. The client saves names, marks and last-seen times locally in `cowbraten-friends.dat`. It sends no friends list to servers.
+
 ## Patches
 
 a.k.a. Features

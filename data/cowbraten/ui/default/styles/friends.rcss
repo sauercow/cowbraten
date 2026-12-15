@@ -1,0 +1,75 @@
+.friends-page {
+    box-sizing: border-box; display: flex; flex-direction: column; height: 100%; width: 100%;
+    padding: 28dp 32dp 20dp; color: var(--color-text); font-size: 0.8125rem;
+}
+.friends-top, .friends-search, .friends-tabs, .friends-row, .friend-actions {
+    display: flex; align-items: center; gap: 10dp; flex: none; min-width: 0;
+}
+.friends-heading small, .friends-heading strong, .friends-row strong, .friends-row small { display: block; }
+.friends-heading small, .friends-labels, .friends-count {
+    text-transform: uppercase; font-size: 0.6875rem; letter-spacing: 1dp; color: var(--color-primary);
+}
+.friends-heading strong { font-size: 1.75rem; text-transform: uppercase; }
+.friends-count { flex: 1; margin-left: 12dp; color: var(--color-success); }
+.friends-page .button { font-size: 0.6875rem; padding: 0 14dp; }
+.friends-search { margin: 22dp 0 14dp; }
+.friends-search .text-input { flex: 1; min-width: 0; height: 40dp; }
+.friends-warning { color: var(--color-secondary); margin-bottom: 8dp; }
+.friends-tabs { gap: 0; }
+.friends-tabs button {
+    background-color: transparent; border-bottom: 2dp transparent; height: 42dp; padding: 0 18dp;
+    color: var(--color-text-muted); font-size: 0.75rem; text-transform: uppercase;
+}
+.friends-tabs button.active, .friends-tabs button:hover { color: var(--color-primary); border-bottom-color: var(--color-primary); }
+.friends-tabs span { margin-left: auto; color: var(--color-text-muted); font-size: 0.6875rem; }
+.friends-table { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 0; }
+.friends-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.friends-row { padding: 0 16dp; height: 64dp; border-bottom: 1dp var(--color-border); }
+.friends-row:hover { background-color: var(--color-surface-2); }
+.friends-labels { height: 38dp; background-color: var(--color-background); }
+.friend-name, .friend-location { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
+.friend-location { flex: 1.4; }
+.friends-row small { color: var(--color-text-muted); font-size: 0.6875rem; margin-top: 5dp; }
+.friends-row .online { color: var(--color-success); }
+.friends-row .duplicate { color: var(--color-secondary); }
+.friend-ping { width: 62dp; }
+.friend-seen { width: 116dp; font-size: 0.6875rem; }
+.friend-actions { width: 294dp; gap: 5dp; justify-content: flex-end; }
+.friend-actions button {
+    display: flex; justify-content: center; align-items: center; gap: 5dp;
+    height: 32dp; width: 88dp; font-size: 0.6875rem; border: 1dp var(--color-border);
+    background-color: var(--color-surface-2); color: var(--color-text-muted); border-radius: var(--radius-control);
+}
+.friend-actions .friend-edit { width: 32dp; }
+.friend-actions .friend-join { width: 52dp; color: var(--color-primary); }
+.friend-actions .gold { color: #FFD057; }
+.friend-actions .gold i { image-color: #FFD057; }
+.friend-actions button:hover { border-color: var(--color-primary); color: var(--color-text); }
+.friend-actions button:disabled { opacity: 0.32; }
+.friends-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 12dp; }
+.friends-empty i { width: 44dp; height: 44dp; image-color: var(--color-primary); }
+.friends-empty strong { font-size: 1.125rem; }
+.friends-empty span, .friends-help { font-size: 0.75rem; color: var(--color-text-muted); }
+.friends-help { margin-top: 14dp; }
+@media (max-width: 1200dp) {
+    .friends-page { padding: 14dp; }
+    .friends-row { gap: 4dp; padding: 0 6dp; }
+    .friend-actions { width: 235dp; gap: 3dp; }
+    .friend-actions button { width: 70dp; }
+    .friend-actions button i { display: none; }
+    .friend-actions .friend-edit i { display: inline-block; }
+    .friend-seen { width: 80dp; }
+    .friends-page .button { padding: 0 6dp; }
+}
+@media (max-width: 980dp) {
+    .friends-heading strong { font-size: 1.25rem; }
+    .friends-count { margin-left: 0; letter-spacing: 0; }
+    .friends-tabs span { display: none; }
+    .friend-actions { width: 164dp; }
+    .friend-actions button { width: 32dp; }
+    .friend-actions button i { display: inline-block; }
+    .friend-actions button span { display: none; }
+    .friend-actions .friend-join span { display: block; }
+    .friend-ping { width: 46dp; }
+    .friend-location { white-space: normal; max-height: 56dp; }
+}

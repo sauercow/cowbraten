@@ -60,6 +60,10 @@ int main()
           model.find("SYNC_VALUE(show_vs, state.show_vs)") != std::string::npos,
         "persistent showvs controls the live scoreboard independently");
 
+    check(rml.find("data-if=\"player.starred\"") != std::string::npos &&
+          model.find("social::clientmarks(player.client_num)") != std::string::npos &&
+          style.find(".scoreboard-spectator .score-star") != std::string::npos,
+        "gold player marks use the existing name cells, including spectators");
     check(!rml.empty() && !style.empty() && !model.empty(),
         "load live scoreboard document, style, and model");
     check(rml.find("data-model=\"live_scoreboard\"") != std::string::npos &&

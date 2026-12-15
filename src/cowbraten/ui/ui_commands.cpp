@@ -1,4 +1,5 @@
 #include "engine.h"
+#include "../friends.h"
 #include "ui.h"
 #include "ui_persistence.h"
 
@@ -58,11 +59,13 @@ namespace cowui
 
     bool loadpersistentstate()
     {
+        social::load();
         return execfile(persistentstatefile, false);
     }
 
     bool savepersistentstate()
     {
+        social::save();
         stream *f = openutf8file(persistentstatefile, "w");
         if(!f)
         {
@@ -156,6 +159,7 @@ namespace cowui
 
 ICOMMAND(ui_test, "", (), cowui::showtest());
 ICOMMAND(ui_main, "", (), cowui::showmain());
+ICOMMAND(ui_friends, "", (), cowui::show(cowui::ScreenId::Friends));
 ICOMMAND(ui_servers, "", (), cowui::showservers());
 ICOMMAND(ui_demos, "", (), cowui::showdemos());
 ICOMMAND(ui_demos_recording, "", (), cowui::showdemosrecording());

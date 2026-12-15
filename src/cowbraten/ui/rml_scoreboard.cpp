@@ -1,5 +1,6 @@
 #include "rml_scoreboard.h"
 
+#include "../friends.h"
 #include "cube_text.h"
 #include "rml_action.h"
 #include "scoreboard_api.h"
@@ -23,6 +24,7 @@ namespace cowui
             spectator == other.spectator && dead == other.dead &&
             privileged == other.privileged && good_team == other.good_team &&
             evil_team == other.evil_team && group_title == other.group_title &&
+            starred == other.starred &&
             name == other.name && role == other.role && flags == other.flags &&
             frags == other.frags && vs == other.vs && deaths == other.deaths &&
             suicides == other.suicides && kpd == other.kpd &&
@@ -49,6 +51,7 @@ namespace cowui
                 row.RegisterMember("good_team", &Row::good_team) &&
                 row.RegisterMember("evil_team", &Row::evil_team) &&
                 row.RegisterMember("group_title", &Row::group_title) &&
+                row.RegisterMember("starred", &Row::starred) &&
                 row.RegisterMember("name", &Row::name) &&
                 row.RegisterMember("role", &Row::role) &&
                 row.RegisterMember("flags", &Row::flags) &&
@@ -223,6 +226,7 @@ namespace cowui
             row.privileged = player.privilege != 0;
             row.good_team = player.group_name == "good";
             row.evil_team = player.group_name == "evil";
+            row.starred = social::clientmarks(player.client_num) != 0;
             row.name = plain_cube_text(player.name);
             row.role = player.privilege >= 2 ? "ADMIN" :
                 (player.privilege ? "MASTER" :

@@ -2708,6 +2708,8 @@ void cleanupgl()
 
 // Demo X-RAY framebuffer pass adapted from L4ZY-source by Lazy-Apathy and
 // contributors (zlib license), integrated with Cowbraten's render pipeline.
+namespace game { bool havehighlights(); void renderhighlights(); }
+bool playerhighlightpass = false;
 bool demoxraypass = false;
 VARP(demoxraystyle, 0, 0, 1);
 
@@ -2751,7 +2753,7 @@ static void demoxraytexparams()
 void demoxraysnapdepth()
 {
     xraysnapped = false;
-    if(!game::demoxrayactive() || !hasFBO) return;
+    if(!hasFBO || (!game::demoxrayactive() && !game::havehighlights())) return;
     GLint viewport[4] = { 0, 0, 0, 0 }, oldtexture = 0;
     glGetIntegerv(GL_VIEWPORT, viewport);
     const int w = viewport[2], h = viewport[3];
@@ -2767,10 +2769,9 @@ void demoxraysnapdepth()
         glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24, w, h, 0,
             GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, NULL);
     }
-    glCopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0,
-        viewport[0], viewport[1], w, h);
+    glCopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, viewport[0], viewport[1], w, h);
     glBindTexture(GL_TEXTURE_2D, oldtexture);
-    xraysnapped = true;
+    xraysnapped = glGetError() == GL_NO_ERROR;
 }
 
 static bool demoxraytargets(int w, int h)
@@ -2812,14 +2813,11 @@ static bool demoxraytargets(int w, int h)
     return true;
 }
 
-void demoxraydraw()
+static void drawplayeredges(bool visibleonly)
 {
-    if(!xraysnapped) return;
-    xraysnapped = false;
-    const int w = screenw, h = screenh;
-    if(!game::demoxrayactive() || w < 1 || h < 1) return;
-    Shader *edge = useshaderbyname("demoxrayedge");
-    Shader *modelshader = useshaderbyname("demoxraymodel");
+    const int w = xraydepthw, h = xraydepthh;
+    Shader *edge = useshaderbyname(visibleonly ? "playerhighlightedge" : "demoxrayedge");
+    Shader *modelshader = useshaderbyname(visibleonly ? "playerhighlightmask" : "demoxraymodel");
     if(!edge || edge->invalid() || !modelshader || modelshader->invalid()) return;
 
     GLint oldfb = 0, oldviewport[4] = { 0, 0, w, h }, oldactive = GL_TEXTURE0,
@@ -2858,9 +2856,18 @@ void demoxraydraw()
         projmatrix.perspective(fovy, aspect, nearplane, farplane);
         setcamprojmatrix(false);
         GLOBALPARAMF(demoxraydepth, 1.0f/w, 1.0f/h, nearplane, farplane);
-        demoxraypass = true;
-        game::renderdemoxray();
-        demoxraypass = false;
+        if(visibleonly)
+        {
+            playerhighlightpass = true;
+            game::renderhighlights();
+            playerhighlightpass = false;
+        }
+        else
+        {
+            demoxraypass = true;
+            game::renderdemoxray();
+            demoxraypass = false;
+        }
         projmatrix = oldprojection;
         camprojmatrix = oldcamprojection;
         GLOBALPARAM(camprojmatrix, camprojmatrix);
@@ -2870,7 +2877,7 @@ void demoxraydraw()
         glClear(GL_COLOR_BUFFER_BIT);
         edge->set();
         LOCALPARAMF(demoxrayedge, 1.0f/w, 1.0f/h,
-            demoxraystyle ? 0.3f : 0.0f, float(clamp((h + 270)/540, 1, 3)));
+            demoxraystyle ? 0.3f : 0.0f, float(clamp((h + 270)/540, visibleonly ? 2 : 1, 3)));
         glBindTexture(GL_TEXTURE_2D, xraymasktex);
         screenquad(1, 1);
 
@@ -2901,6 +2908,14 @@ void demoxraydraw()
     glActiveTexture_(GL_TEXTURE7); glBindTexture(GL_TEXTURE_2D, oldtexture7);
     glActiveTexture_(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, oldtexture0);
     glActiveTexture_(GLenum(oldactive));
+}
+
+void demoxraydraw()
+{
+    if(!xraysnapped) return;
+    xraysnapped = false;
+    if(game::demoxrayactive()) drawplayeredges(false);
+    if(game::havehighlights()) drawplayeredges(true);
 }
 
 void hudworldlines(const vec *points, int count, int w, int h,

@@ -50,7 +50,7 @@
                         <span class="score-name">
                             <i class="score-player-icon cb-ico cb-ico-user-round cb-ico--lg"></i>
                             <i class="score-local-dot" data-if="player.local"></i>
-                            <strong>{{ player.name }}</strong>
+                            <i class="score-star cb-ico cb-ico-star cb-ico--sm" data-if="player.starred"></i><strong>{{ player.name }}</strong>
                             <small data-if="player.role != ''">{{ player.role }}</small>
                         </span>
                         <span class="score-stat" data-if="show_flags">{{ player.flags }}</span>
@@ -89,7 +89,7 @@
                         <div class="scoreboard-repeat" data-for="player : left_team_rows">
                             <div class="scoreboard-row scoreboard-player is-own-team"
                                 data-class-is-local="player.local" data-class-is-dead="player.dead">
-                                <span class="score-name"><i class="score-player-icon cb-ico cb-ico-user-round cb-ico--lg"></i><i class="score-local-dot" data-if="player.local"></i><strong>{{ player.name }}</strong><small data-if="player.role != ''">{{ player.role }}</small></span>
+                                <span class="score-name"><i class="score-player-icon cb-ico cb-ico-user-round cb-ico--lg"></i><i class="score-local-dot" data-if="player.local"></i><i class="score-star cb-ico cb-ico-star cb-ico--sm" data-if="player.starred"></i><strong>{{ player.name }}</strong><small data-if="player.role != ''">{{ player.role }}</small></span>
                                 <span class="score-stat" data-if="show_flags">{{ player.flags }}</span>
                                 <span class="score-stat score-frags" data-if="show_frags">{{ player.frags }}</span>
                                 <span class="score-stat score-vs" data-if="show_vs">{{ player.vs }}</span>
@@ -126,7 +126,7 @@
                         <div class="scoreboard-repeat" data-for="player : right_team_rows">
                             <div class="scoreboard-row scoreboard-player is-opponent-team"
                                 data-class-is-local="player.local" data-class-is-dead="player.dead">
-                                <span class="score-name"><i class="score-player-icon cb-ico cb-ico-user-round cb-ico--lg"></i><i class="score-local-dot" data-if="player.local"></i><strong>{{ player.name }}</strong><small data-if="player.role != ''">{{ player.role }}</small></span>
+                                <span class="score-name"><i class="score-player-icon cb-ico cb-ico-user-round cb-ico--lg"></i><i class="score-local-dot" data-if="player.local"></i><i class="score-star cb-ico cb-ico-star cb-ico--sm" data-if="player.starred"></i><strong>{{ player.name }}</strong><small data-if="player.role != ''">{{ player.role }}</small></span>
                                 <span class="score-stat" data-if="show_flags">{{ player.flags }}</span>
                                 <span class="score-stat score-frags" data-if="show_frags">{{ player.frags }}</span>
                                 <span class="score-stat score-vs" data-if="show_vs">{{ player.vs }}</span>
@@ -149,7 +149,7 @@
                     <div class="scoreboard-spectator-grid">
                         <div class="scoreboard-spectator" data-for="player : spectator_rows">
                             <i class="score-player-icon cb-ico cb-ico-user-round cb-ico--md"></i>
-                            <strong>{{ player.name }}</strong>
+                            <i class="score-star cb-ico cb-ico-star cb-ico--sm" data-if="player.starred"></i><strong>{{ player.name }}</strong>
                             <small>{{ player.client_num }}</small>
                         </div>
                     </div>
