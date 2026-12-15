@@ -1115,6 +1115,7 @@ namespace cowui
                 "frag_message_scale_invalid",
                 &frag_message_scale_invalid
             ) &&
+            constructor.Bind("flag_messages", &flag_messages) &&
             constructor.Bind("frag_message_fade", &frag_message_fade) &&
             constructor.Bind("frag_message_x", &frag_message_x) &&
             constructor.Bind(
@@ -1859,6 +1860,10 @@ namespace cowui
             router.registeraction(
                 "settings.hud.frag-messages.team-kills",
                 fragmessageteamkillsaction
+            ) &&
+            router.registeraction(
+                "settings.hud.frag-messages.flags",
+                flagmessagesaction
             ) &&
             router.registeraction(
                 "settings.hud.frag-messages.fade",
@@ -2669,6 +2674,7 @@ namespace cowui
         frag_message_scale_input.clear();
         frag_message_scale_invalid = false;
         frag_message_scale_editing = false;
+        flag_messages = true;
         frag_message_fade = true;
         frag_message_x = 0.5f;
         frag_message_x_minimum = 0.0f;
@@ -4068,6 +4074,12 @@ namespace cowui
         {
             frag_message_scale_input = message_scale_text;
             model.DirtyVariable("frag_message_scale_input");
+        }
+
+        if(flag_messages != current.flag_messages)
+        {
+            flag_messages = current.flag_messages;
+            model.DirtyVariable("flag_messages");
         }
 
         if(frag_message_fade != current.frag_message_fade)
@@ -11068,6 +11080,20 @@ namespace cowui
             settings::Hud state = {};
             const bool accepted = settings::writefragmessageteamkills(
                 !instance->frag_message_team_kills,
+                state
+            );
+            instance->finishhudwrite(accepted, state);
+        }
+        event.StopPropagation();
+    }
+
+    void RmlSettings::flagmessagesaction(Rml::Event &event)
+    {
+        if(instance && instance->frag_messages_enabled)
+        {
+            settings::Hud state = {};
+            const bool accepted = settings::writeflagmessages(
+                !instance->flag_messages,
                 state
             );
             instance->finishhudwrite(accepted, state);

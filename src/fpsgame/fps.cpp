@@ -916,6 +916,7 @@ namespace game
         clearteaminfo();
 
         duels.reset();
+        clearfragmessages();
 
         // reset perma-state
         loopv(players)
@@ -1641,6 +1642,7 @@ namespace game
                 copystring(row.attacker, message.attackername, sizeof(row.attacker));
                 copystring(row.victim, message.victimname, sizeof(row.victim));
                 row.weapon = message.weapon;
+                row.flag = message.flag;
                 row.timestamp = message.fragtime;
                 row.combo = message.combo;
                 row.attacker_tone = message.attacker_tone;

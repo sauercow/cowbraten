@@ -130,24 +130,19 @@ namespace cowui
                 // Actual names already passed through the vanilla filter.
                 Rml::String source = plainname(row.attacker);
                 if(row.combo >= 2) source = "YOU";
-                else if(source == "you") source = "YOU";
+                else if(row.flag == FlagIcon::None && source == "you") source = "YOU";
                 Rml::String target = plainname(row.victim);
                 if(target == "you") target = "YOU";
 
                 settext(slot.source, source);
                 settext(slot.combo, row.combo >= 2
                     ? Rml::CreateString("x%d", row.combo) : "");
-                // Preserve the exact weapon ID from the legacy frag queue.
-                // Updating img.src only when its ID changes avoids a texture
-                // lookup and a DOM layout invalidation every frame.
-                const bool suicide = source.empty();
-                if(slot.cached_weapon != row.weapon || slot.cached_suicide != suicide)
+                const char *icon = flagimage(row.flag);
+                if(!icon) icon = fragfeedbackweaponicon(row.weapon, source.empty());
+                if(slot.cached_icon != icon)
                 {
-                    slot.weapon_icon->SetAttribute("src",
-                        Rml::String("../images/hud/v1/") +
-                        fragfeedbackweaponicon(row.weapon, suicide));
-                    slot.cached_weapon = row.weapon;
-                    slot.cached_suicide = suicide;
+                    slot.weapon_icon->SetAttribute("src", Rml::String("../images/hud/v1/") + icon);
+                    slot.cached_icon = icon;
                 }
                 settext(slot.target, target);
                 slot.source->SetProperty("display", source.empty() ? "none" : "inline");
@@ -172,8 +167,7 @@ namespace cowui
         {
             Rml::Element *container = nullptr, *source = nullptr;
             Rml::Element *combo = nullptr, *weapon_icon = nullptr, *target = nullptr;
-            int cached_weapon = -1;
-            bool cached_suicide = false;
+            Rml::String cached_icon;
         };
 
         static Rml::String plainname(const char *name)

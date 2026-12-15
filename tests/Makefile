@@ -9,7 +9,7 @@ RMLUI_BUILD ?= ../build/rmlui-x86_64-linux-Release
 rmlui:
 	$(MAKE) -C ../src rmlui
 
-ui_update_tests: ui_update_tests.cpp ../src/cowbraten/ui/rml_frag_feedback.h $(RMLUI_BUILD)/librmlui.a
+ui_update_tests: ui_update_tests.cpp ../src/cowbraten/ui/rml_frag_feedback.h ../src/cowbraten/ui/flag_feedback.h $(RMLUI_BUILD)/librmlui.a
 	$(CXX) $(CXXFLAGS) -DRMLUI_STATIC_LIB -I../src/third_party/RmlUi/Include -o $@ $< $(RMLUI_BUILD)/librmlui.a $$(pkg-config --libs freetype2)
 
 $(RMLUI_BUILD)/librmlui.a: rmlui

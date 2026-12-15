@@ -1,4 +1,5 @@
 #pragma once
+#include "flag_feedback.h"
 
 
 // Plain data bridge from the existing P1x frag queue to the RmlUi overlay.
@@ -17,6 +18,7 @@ namespace cowui
         char attacker[260] = {};
         char victim[260] = {};
         int weapon = 0;
+        FlagIcon flag = FlagIcon::None;
         int timestamp = 0;
         int combo = 0;
         int attacker_tone = 0, victim_tone = 0;

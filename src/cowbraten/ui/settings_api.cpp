@@ -2125,6 +2125,7 @@ namespace cowui
                 source.frag_message_scale_minimum;
             result.frag_message_scale_maximum =
                 source.frag_message_scale_maximum;
+            result.flag_messages = source.flag_messages;
             result.frag_message_fade = source.frag_message_fade;
             result.frag_message_x = source.frag_message_x;
             result.frag_message_x_minimum = source.frag_message_x_minimum;
@@ -2262,6 +2263,15 @@ namespace cowui
             sauersettings::Hud legacy = {};
             const bool accepted = sauersettings::writefragmessagescale(
                 value, legacy);
+            copyhud(legacy, result);
+            return accepted;
+        }
+
+        bool writeflagmessages(bool enabled, Hud &result)
+        {
+            sauersettings::Hud legacy = {};
+            const bool accepted = sauersettings::writeflagmessages(
+                enabled, legacy);
             copyhud(legacy, result);
             return accepted;
         }

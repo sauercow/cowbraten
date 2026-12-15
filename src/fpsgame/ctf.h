@@ -855,6 +855,13 @@ struct ctfclientmode : clientmode
         }
     }
 
+    void notifyflag(fpsent *actor, const flag &f, const char *action)
+    {
+        fpsent *viewer = hudplayer();
+        const int pov = viewer->state == CS_SPECTATOR ? 0 : ctfteamflag(viewer->team);
+        addflagmessage(actor, actor ? ctfteamflag(actor->team) : 0, m_hold ? 0 : f.team, pov, action);
+    }
+
     const char *teamcolorflag(flag &f)
     {
         return m_hold ? "the flag" : teamcolor("your flag", ctfflagteam(f.team), "the enemy flag");
@@ -876,6 +883,7 @@ struct ctfclientmode : clientmode
             f.interptime = 0;
         }
         conoutf(CON_GAMEINFO, "%s dropped %s", teamcolorname(d), teamcolorflag(f));
+        notifyflag(d, f, "DROPPED");
         teamsound(d, S_FLAGDROP);
     }
 
@@ -919,6 +927,7 @@ struct ctfclientmode : clientmode
         returnflag(i);
         if(m_protect && d->feetpos().dist(f.spawnloc) < FLAGRADIUS) d->flagpickup |= 1<<f.id;
         conoutf(CON_GAMEINFO, "%s returned %s", teamcolorname(d), teamcolorflag(f));
+        notifyflag(d, f, "RETURNED");
         teamsound(d, S_FLAGRETURN);
     }
 
@@ -945,6 +954,7 @@ struct ctfclientmode : clientmode
         if(shouldeffect)
         {
             conoutf(CON_GAMEINFO, "%s reset", teamcolorflag(f));
+            notifyflag(NULL, f, "RESET");
             teamsound(team == ctfteamflag(player1->team), S_FLAGRESET);
         }
     }
@@ -965,6 +975,7 @@ struct ctfclientmode : clientmode
             }
             else flageffect(goal, team, interpflagpos(f), f.spawnloc);
             f.interptime = 0;
+            notifyflag(d, relay >= 0 ? flags[relay] : f, "SCORED");
             returnflag(relay >= 0 ? relay : goal, m_protect ? 0 : -1000);
             d->flagpickup &= ~(1<<f.id);
             if(d->feetpos().dist(f.spawnloc) < FLAGRADIUS) d->flagpickup |= 1<<f.id;
@@ -991,6 +1002,7 @@ struct ctfclientmode : clientmode
         if(m_hold) conoutf(CON_GAMEINFO, "%s picked up the flag for %s", teamcolorname(d), teamcolor("your team", d->team, "the enemy team"));
         else if(m_protect || f.droptime) conoutf(CON_GAMEINFO, "%s picked up %s", teamcolorname(d), teamcolorflag(f));
         else conoutf(CON_GAMEINFO, "%s stole %s", teamcolorname(d), teamcolorflag(f));
+        notifyflag(d, f, m_hold || m_protect || f.droptime ? "PICKED UP" : "STOLE");
         ownflag(i, d, lastmillis, m_hold ? ctfteamflag(d->team) : -1);
         teamsound(d, S_FLAGPICKUP);
     }

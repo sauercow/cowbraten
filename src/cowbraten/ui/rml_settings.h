@@ -667,6 +667,7 @@ namespace cowui
         static void fragmessageselffragsaction(Rml::Event &event);
         static void fragmessageotherfragsaction(Rml::Event &event);
         static void fragmessageteamkillsaction(Rml::Event &event);
+        static void flagmessagesaction(Rml::Event &event);
         static void fragmessagefadeaction(Rml::Event &event);
         static void changemaxfragmessagesaction(Rml::Event &event);
         static void decreasefragmessagedurationaction(Rml::Event &event);
@@ -1154,6 +1155,7 @@ namespace cowui
         Rml::String frag_message_scale_input;
         bool frag_message_scale_invalid = false;
         bool frag_message_scale_editing = false;
+        bool flag_messages = true;
         bool frag_message_fade = true;
         float frag_message_x = 0.5f;
         float frag_message_x_minimum = 0.0f;

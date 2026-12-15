@@ -51,6 +51,12 @@ int main()
           bridge.find("writescoreboardboolean(showvsident(), enabled, result)") != std::string::npos,
         "VS checkbox writes the same showvs variable as the console");
 
+    check(rml.find("settings.hud.frag-messages.flags") != std::string::npos &&
+          implementation.find("settings::writeflagmessages(") != std::string::npos &&
+          settings_api.find("sauersettings::writeflagmessages(") != std::string::npos &&
+          bridge.find("getident(\"hudflagmessages\")") != std::string::npos,
+        "flag event toggle uses a separate persistent HUD variable");
+
     const std::regex input_pattern("<input[\\s\\S]*?/>");
     const std::regex literal_value_pattern("(^|[[:space:]])value[[:space:]]*=");
     std::size_t bound_ranges = 0;

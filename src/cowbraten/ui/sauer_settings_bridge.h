@@ -514,6 +514,7 @@ namespace cowui
             float frag_message_scale;
             float frag_message_scale_minimum;
             float frag_message_scale_maximum;
+            bool flag_messages;
             bool frag_message_fade;
             float frag_message_x;
             float frag_message_x_minimum;
@@ -926,6 +927,7 @@ namespace cowui
         bool writefragmessageotherfrags(bool enabled, Hud &result);
         bool writefragmessageteamkills(bool enabled, Hud &result);
         bool writefragmessagescale(float value, Hud &result);
+        bool writeflagmessages(bool enabled, Hud &result);
         bool writefragmessagefade(bool enabled, Hud &result);
         bool writefragmessagex(float value, Hud &result);
         bool writefragmessagey(float value, Hud &result);

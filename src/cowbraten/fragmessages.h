@@ -2,6 +2,7 @@
 #define __FRAGMESSAGES_H__
 
 #include "game.h"
+#include "ui/flag_feedback.h"
 
 namespace game {
     // Visual roles are assigned when a frag is received. The original
@@ -11,6 +12,7 @@ namespace game {
     struct fragmessage {
         string attackername, victimname;
         int weapon;
+        cowui::FlagIcon flag = cowui::FlagIcon::None;
         int fragtime;
         int attacker_tone, victim_tone, combo;
 
@@ -36,6 +38,7 @@ namespace game {
     extern void addfragmessage(int contype, const char *aname, const char *vname, int gun,
                                int attacker_tone = FRAG_TONE_NEUTRAL,
                                int victim_tone = FRAG_TONE_NEUTRAL, int combo = 0);
+    extern void addflagmessage(fpsent *actor, int actorTeam, int flagTeam, int pov, const char *action);
     extern void expirefragmessages();
     extern void clearfragmessages();
     extern void drawfragmessages(int w, int h);

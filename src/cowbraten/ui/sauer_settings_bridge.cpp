@@ -508,6 +508,14 @@ namespace cowui
                 : nullptr;
         }
 
+        static ident *hudflagmessagesident()
+        {
+            ident *id = getident("hudflagmessages");
+            return id && id->type == ID_VAR
+                ? id
+                : nullptr;
+        }
+
         static ident *hudfragmessagefadeident()
         {
             ident *id = getident("hudfragmessagefade");
@@ -4119,6 +4127,7 @@ namespace cowui
             ident *duration_id = hudfragmessagedurationident();
             ident *filter_id = hudfragmessagefilterident();
             ident *scale_id = hudfragmessagescaleident();
+            ident *flag_messages_id = hudflagmessagesident();
             ident *fade_id = hudfragmessagefadeident();
             ident *x_id = hudfragmessagexident();
             ident *y_id = hudfragmessageyident();
@@ -4139,6 +4148,7 @@ namespace cowui
                !duration_id || !duration_id->storage.f ||
                !filter_id || !filter_id->storage.i ||
                !scale_id || !scale_id->storage.f ||
+               !flag_messages_id || !flag_messages_id->storage.i ||
                !fade_id || !fade_id->storage.i ||
                !x_id || !x_id->storage.f ||
                !y_id || !y_id->storage.f ||
@@ -4185,6 +4195,7 @@ namespace cowui
             result.frag_message_scale = *scale_id->storage.f;
             result.frag_message_scale_minimum = scale_id->minvalf;
             result.frag_message_scale_maximum = scale_id->maxvalf;
+            result.flag_messages = *flag_messages_id->storage.i != 0;
             result.frag_message_fade = *fade_id->storage.i != 0;
             result.frag_message_x = *x_id->storage.f;
             result.frag_message_x_minimum = x_id->minvalf;
@@ -4381,6 +4392,11 @@ namespace cowui
         bool writefragmessagescale(float value, Hud &result)
         {
             return writehudfloat(hudfragmessagescaleident(), value, result);
+        }
+
+        bool writeflagmessages(bool enabled, Hud &result)
+        {
+            return writehudboolean(hudflagmessagesident(), enabled, result);
         }
 
         bool writefragmessagefade(bool enabled, Hud &result)

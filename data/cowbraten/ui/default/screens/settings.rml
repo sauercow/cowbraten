@@ -2145,6 +2145,22 @@
 
                                 <div class="settings-display-row settings-control-divider">
                                     <div class="settings-control-copy">
+                                        <div class="settings-control-title">Flag Events</div>
+                                        <div class="settings-control-description">
+                                            Show flag actions with player names and flag colors from your point of view.
+                                        </div>
+                                    </div>
+                                    <label class="checkbox-row settings-display-toggle">
+                                        <input class="checkbox" type="checkbox"
+                                            data-attrif-checked="flag_messages"
+                                            onclick="settings.hud.frag-messages.flags" />
+                                        <span data-if="flag_messages">On</span>
+                                        <span data-if="!flag_messages">Off</span>
+                                    </label>
+                                </div>
+
+                                <div class="settings-display-row settings-control-divider">
+                                    <div class="settings-control-copy">
                                         <div class="settings-control-title">Fade Out</div>
                                         <div class="settings-control-description">
                                             Fades each message after its duration instead of removing it immediately.

@@ -129,6 +129,27 @@ int main()
         check(first && first.get() == source->GetFirstChild() &&
               source->GetInnerRML() == "Touche'" && target->GetInnerRML() == "&lt;A&amp;B&gt;",
             "apostrophes keep the same frag text node and markup remains literal");
+        using cowui::FlagIcon;
+        check(cowui::flagicon(1, 1) == FlagIcon::Blue && cowui::flagicon(2, 1) == FlagIcon::Red &&
+              cowui::flagicon(1, 2) == FlagIcon::Red && cowui::flagicon(2, 2) == FlagIcon::Blue &&
+              cowui::flagicon(1, 0) == FlagIcon::Blue && cowui::flagicon(2, 0) == FlagIcon::Red &&
+              cowui::flagicon(0, 2) == FlagIcon::Neutral, "flag colors follow both POVs, free spectators and Hold");
+        auto *icon = feedback.getdocument()->GetElementById("cow-frag-weapon-icon-0");
+        auto display = [&](FlagIcon flag, const char *name, const char *action, const char *file)
+        {
+            state.rows[0].flag = flag;
+            std::strcpy(state.rows[0].attacker, name);
+            std::strcpy(state.rows[0].victim, action);
+            feedback.sync(state);
+            feedback.update(1100, true);
+            return icon->GetAttribute<Rml::String>("src", "") == Rml::String("../images/hud/v1/") + file &&
+                source->GetInnerRML() == name && target->GetInnerRML() == action;
+        };
+        check(display(FlagIcon::Red, "Touche'", "STOLE", "flag_red.png") &&
+              display(FlagIcon::Blue, "you", "RETURNED", "flag_blue.png") &&
+              display(FlagIcon::Neutral, "", "RESET", "flag_neutral.png") &&
+              display(FlagIcon::None, "A", "B", "fist.png"),
+            "one HUD slot switches among flag actions, automatic resets and normal frags");
         feedback.shutdown(context);
     }
     Rml::Shutdown();
