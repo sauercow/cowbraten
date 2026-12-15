@@ -1,9 +1,10 @@
 #include "game.h"
+#include "../cowbraten/match_duels.h"
 #include "weaponstats.h"
 
 namespace game
 {
-    extern int showservinfo, gamespeed, highlightscore, hidefrags, showdeaths, showping, showpj, showclientnum, showspectators, showspectatorping;
+    extern int showservinfo, gamespeed, highlightscore, hidefrags, showvs, showdeaths, showping, showpj, showclientnum, showspectators, showspectatorping;
 
 namespace mod
 {
@@ -119,6 +120,15 @@ namespace mod
                 g.pushlist();
                 rightjustified(g.text("frags", COL_GRAY))
                 loopscoregroup(o, rightjustified(g.textf("%d", fgcolor, NULL, o->frags)));
+                g.poplist();
+            }
+
+            if(showvs)
+            {
+                g.space(2);
+                g.pushlist();
+                rightjustified(g.text("VS", COL_GRAY))
+                loopscoregroup(o, rightjustified(g.text(duelscore(o->clientnum).text, fgcolor)));
                 g.poplist();
             }
 

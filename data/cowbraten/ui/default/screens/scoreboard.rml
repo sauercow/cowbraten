@@ -26,6 +26,7 @@
                     <span class="score-name score-column-name"><i class="cb-ico cb-ico-user cb-ico--md"></i><strong>Player</strong></span>
                     <span class="score-stat score-column" data-if="show_flags"><i class="cb-ico cb-ico-flag cb-ico--sm"></i><b>Flags</b></span>
                     <span class="score-stat score-column score-frags" data-if="show_frags"><i class="cb-ico cb-ico-crosshair cb-ico--sm"></i><b>Frags</b></span>
+                    <span class="score-stat score-column score-vs" data-if="show_vs"><b>VS</b></span>
                     <span class="score-stat score-column score-deaths" data-if="show_deaths"><i class="cb-ico cb-ico-skull cb-ico--sm"></i><b>Deaths</b></span>
                     <span class="score-stat score-column" data-if="show_suicides"><i class="cb-ico cb-ico-ghost cb-ico--sm"></i><b>Suis</b></span>
                     <span class="score-stat score-column" data-if="show_kpd"><i class="cb-ico cb-ico-activity cb-ico--sm"></i><b>KPD</b></span>
@@ -54,6 +55,7 @@
                         </span>
                         <span class="score-stat" data-if="show_flags">{{ player.flags }}</span>
                         <span class="score-stat score-frags" data-if="show_frags">{{ player.frags }}</span>
+                        <span class="score-stat score-vs" data-if="show_vs">{{ player.vs }}</span>
                         <span class="score-stat score-deaths" data-if="show_deaths">{{ player.deaths }}</span>
                         <span class="score-stat" data-if="show_suicides">{{ player.suicides }}</span>
                         <span class="score-stat" data-if="show_kpd">{{ player.kpd }}</span>
@@ -73,6 +75,7 @@
                             <span class="score-name score-column-name"><i class="cb-ico cb-ico-user cb-ico--md"></i><strong>Player</strong></span>
                             <span class="score-stat score-column" data-if="show_flags"><i class="cb-ico cb-ico-flag cb-ico--sm"></i><b>Flags</b></span>
                             <span class="score-stat score-column score-frags" data-if="show_frags"><i class="cb-ico cb-ico-crosshair cb-ico--sm"></i><b>Frags</b></span>
+                            <span class="score-stat score-column score-vs" data-if="show_vs"><b>VS</b></span>
                             <span class="score-stat score-column score-deaths" data-if="show_deaths"><i class="cb-ico cb-ico-skull cb-ico--sm"></i><b>Deaths</b></span>
                             <span class="score-stat score-column" data-if="show_suicides"><i class="cb-ico cb-ico-ghost cb-ico--sm"></i><b>Suis</b></span>
                             <span class="score-stat score-column" data-if="show_kpd"><i class="cb-ico cb-ico-activity cb-ico--sm"></i><b>KPD</b></span>
@@ -89,6 +92,7 @@
                                 <span class="score-name"><i class="score-player-icon cb-ico cb-ico-user-round cb-ico--lg"></i><i class="score-local-dot" data-if="player.local"></i><strong>{{ player.name }}</strong><small data-if="player.role != ''">{{ player.role }}</small></span>
                                 <span class="score-stat" data-if="show_flags">{{ player.flags }}</span>
                                 <span class="score-stat score-frags" data-if="show_frags">{{ player.frags }}</span>
+                                <span class="score-stat score-vs" data-if="show_vs">{{ player.vs }}</span>
                                 <span class="score-stat score-deaths" data-if="show_deaths">{{ player.deaths }}</span>
                                 <span class="score-stat" data-if="show_suicides">{{ player.suicides }}</span>
                                 <span class="score-stat" data-if="show_kpd">{{ player.kpd }}</span>
@@ -108,6 +112,7 @@
                             <span class="score-name score-column-name"><i class="cb-ico cb-ico-user cb-ico--md"></i><strong>Player</strong></span>
                             <span class="score-stat score-column" data-if="show_flags"><i class="cb-ico cb-ico-flag cb-ico--sm"></i><b>Flags</b></span>
                             <span class="score-stat score-column score-frags" data-if="show_frags"><i class="cb-ico cb-ico-crosshair cb-ico--sm"></i><b>Frags</b></span>
+                            <span class="score-stat score-column score-vs" data-if="show_vs"><b>VS</b></span>
                             <span class="score-stat score-column score-deaths" data-if="show_deaths"><i class="cb-ico cb-ico-skull cb-ico--sm"></i><b>Deaths</b></span>
                             <span class="score-stat score-column" data-if="show_suicides"><i class="cb-ico cb-ico-ghost cb-ico--sm"></i><b>Suis</b></span>
                             <span class="score-stat score-column" data-if="show_kpd"><i class="cb-ico cb-ico-activity cb-ico--sm"></i><b>KPD</b></span>
@@ -124,6 +129,7 @@
                                 <span class="score-name"><i class="score-player-icon cb-ico cb-ico-user-round cb-ico--lg"></i><i class="score-local-dot" data-if="player.local"></i><strong>{{ player.name }}</strong><small data-if="player.role != ''">{{ player.role }}</small></span>
                                 <span class="score-stat" data-if="show_flags">{{ player.flags }}</span>
                                 <span class="score-stat score-frags" data-if="show_frags">{{ player.frags }}</span>
+                                <span class="score-stat score-vs" data-if="show_vs">{{ player.vs }}</span>
                                 <span class="score-stat score-deaths" data-if="show_deaths">{{ player.deaths }}</span>
                                 <span class="score-stat" data-if="show_suicides">{{ player.suicides }}</span>
                                 <span class="score-stat" data-if="show_kpd">{{ player.kpd }}</span>

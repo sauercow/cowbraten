@@ -2622,6 +2622,7 @@ namespace cowui
             result.show_frags = source.show_frags;
             result.show_deaths = source.show_deaths;
             result.show_suicides = source.show_suicides;
+            result.show_vs = source.show_vs;
             result.show_kpd = source.show_kpd;
             result.show_accuracy = source.show_accuracy;
             result.show_damage = source.show_damage;
@@ -2674,6 +2675,15 @@ namespace cowui
         {
             sauersettings::ScoreboardColumns legacy = {};
             const bool accepted = sauersettings::writeshowsuicides(
+                enabled, legacy);
+            copyscoreboardcolumns(legacy, result);
+            return accepted;
+        }
+
+        bool writeshowvs(bool enabled, ScoreboardColumns &result)
+        {
+            sauersettings::ScoreboardColumns legacy = {};
+            const bool accepted = sauersettings::writeshowvs(
                 enabled, legacy);
             copyscoreboardcolumns(legacy, result);
             return accepted;

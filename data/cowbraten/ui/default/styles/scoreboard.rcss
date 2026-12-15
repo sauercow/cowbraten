@@ -437,6 +437,11 @@ body
     display: none;
 }
 
+.scoreboard-team .score-column.score-vs b
+{
+    display: block;
+}
+
 .scoreboard-spectators
 {
     display: block;

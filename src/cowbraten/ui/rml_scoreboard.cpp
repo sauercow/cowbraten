@@ -24,7 +24,7 @@ namespace cowui
             privileged == other.privileged && good_team == other.good_team &&
             evil_team == other.evil_team && group_title == other.group_title &&
             name == other.name && role == other.role && flags == other.flags &&
-            frags == other.frags && deaths == other.deaths &&
+            frags == other.frags && vs == other.vs && deaths == other.deaths &&
             suicides == other.suicides && kpd == other.kpd &&
             accuracy == other.accuracy && damage == other.damage &&
             damage_received == other.damage_received && ping == other.ping &&
@@ -53,6 +53,7 @@ namespace cowui
                 row.RegisterMember("role", &Row::role) &&
                 row.RegisterMember("flags", &Row::flags) &&
                 row.RegisterMember("frags", &Row::frags) &&
+                row.RegisterMember("vs", &Row::vs) &&
                 row.RegisterMember("deaths", &Row::deaths) &&
                 row.RegisterMember("suicides", &Row::suicides) &&
                 row.RegisterMember("kpd", &Row::kpd) &&
@@ -77,6 +78,7 @@ namespace cowui
             constructor.Bind("has_spectators", &has_spectators) &&
             constructor.Bind("show_flags", &show_flags) &&
             constructor.Bind("show_frags", &show_frags) &&
+            constructor.Bind("show_vs", &show_vs) &&
             constructor.Bind("show_deaths", &show_deaths) &&
             constructor.Bind("show_suicides", &show_suicides) &&
             constructor.Bind("show_kpd", &show_kpd) &&
@@ -174,6 +176,7 @@ namespace cowui
         SYNC_VALUE(time_text, next_time_text);
         SYNC_VALUE(show_flags, state.show_flags);
         SYNC_VALUE(show_frags, state.show_frags);
+        SYNC_VALUE(show_vs, state.show_vs);
         SYNC_VALUE(show_deaths, state.show_deaths);
         SYNC_VALUE(show_suicides, state.show_suicides);
         SYNC_VALUE(show_kpd, state.show_kpd);
@@ -226,6 +229,7 @@ namespace cowui
                     (player.spectator ? "SPECTATOR" : ""));
             row.flags = Rml::CreateString("%d", player.flags);
             row.frags = Rml::CreateString("%d", player.frags);
+            row.vs = player.vs;
             row.deaths = Rml::CreateString("%d", player.deaths);
             row.suicides = Rml::CreateString("%d", player.suicides);
             row.kpd = Rml::CreateString("%.1f", player.kpd);

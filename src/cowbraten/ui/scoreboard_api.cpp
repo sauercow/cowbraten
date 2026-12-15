@@ -17,6 +17,7 @@ namespace cowui
             result.paused = state.paused;
             result.show_flags = state.show_flags;
             result.show_frags = state.show_frags;
+            result.show_vs = state.show_vs;
             result.show_deaths = state.show_deaths;
             result.show_suicides = state.show_suicides;
             result.show_kpd = state.show_kpd;
@@ -49,6 +50,7 @@ namespace cowui
                     row.privilege = source.privilege;
                     row.flags = source.flags;
                     row.frags = source.frags;
+                    row.vs = source.vs;
                     row.deaths = source.deaths;
                     row.suicides = source.suicides;
                     row.ping = source.ping;

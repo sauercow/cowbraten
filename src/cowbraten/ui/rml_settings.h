@@ -283,6 +283,8 @@ namespace cowui
             const Rml::VariantList &arguments);
         void selectscoreboardsuicides(Rml::DataModelHandle,
             Rml::Event &event, const Rml::VariantList &arguments);
+        void selectscoreboardvs(Rml::DataModelHandle, Rml::Event &event,
+            const Rml::VariantList &arguments);
         void selectscoreboardkpd(Rml::DataModelHandle, Rml::Event &event,
             const Rml::VariantList &arguments);
         void selectscoreboardaccuracy(Rml::DataModelHandle,
@@ -894,6 +896,7 @@ namespace cowui
         bool scoreboard_frags = false;
         bool scoreboard_deaths = false;
         bool scoreboard_suicides = false;
+        bool scoreboard_vs = false;
         bool scoreboard_kpd = false;
         bool scoreboard_accuracy = false;
         bool scoreboard_damage = false;

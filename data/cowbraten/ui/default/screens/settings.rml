@@ -1569,6 +1569,23 @@
 
                             <div class="settings-display-row settings-control-divider">
                                 <div class="settings-control-copy">
+                                    <div class="settings-control-title">VS</div>
+                                    <div class="settings-control-description">
+                                        Show your kills against each player followed by their kills against you.
+                                    </div>
+                                </div>
+                                <label class="checkbox-row settings-display-toggle">
+                                    <input class="checkbox" type="checkbox"
+                                        data-attrif-checked="scoreboard_vs"
+                                        data-attrif-disabled="!scoreboard_available"
+                                        data-event-change="select_scoreboard_vs(ev.checked)" />
+                                    <span data-if="scoreboard_vs">On</span>
+                                    <span data-if="!scoreboard_vs">Off</span>
+                                </label>
+                            </div>
+
+                            <div class="settings-display-row settings-control-divider">
+                                <div class="settings-control-copy">
                                     <div class="settings-control-title">KPD</div>
                                     <div class="settings-control-description">
                                         Show each player's kill-to-death ratio.

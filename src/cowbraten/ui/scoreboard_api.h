@@ -13,7 +13,7 @@ namespace cowui
             std::string server_name, mode_name, map_name;
             int seconds_remaining = 0;
             bool intermission = false, paused = false;
-            bool show_flags = false, show_frags = true, show_deaths = false;
+            bool show_flags = false, show_frags = true, show_vs = true, show_deaths = false;
             bool show_suicides = false, show_kpd = false, show_accuracy = false;
             bool show_damage = false, show_damage_received = false;
             bool show_ping = true, show_pj = false, show_client_num = false;
@@ -28,7 +28,7 @@ namespace cowui
             int flags = 0, frags = 0, deaths = 0, suicides = 0;
             int ping = 0, pj = 0;
             float kpd = 0, accuracy = 0, damage = 0, damage_received = 0;
-            std::string group_name, name, team;
+            std::string group_name, name, team, vs;
         };
 
         bool readstate(State &result);

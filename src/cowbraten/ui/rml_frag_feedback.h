@@ -190,21 +190,12 @@ namespace cowui
         static void settext(Rml::Element *element, const Rml::String &value)
         {
             if(!element) return;
-            Rml::String escaped;
-            for(char c : value)
-            {
-                switch(c)
-                {
-                    case '&': escaped += "&amp;"; break;
-                    case '<': escaped += "&lt;"; break;
-                    case '>': escaped += "&gt;"; break;
-                    case '"': escaped += "&quot;"; break;
-                    case 39: escaped += "&#39;"; break;
-                    default: escaped.push_back(c); break;
-                }
-            }
-            // Avoid regenerating text DOM nodes on every frame.
-            if(element->GetInnerRML() != escaped) element->SetInnerRML(escaped);
+            // Keep names as literal text. Serialized RML can normalize entities
+            // (e.g. the apostrophe in Touche'), causing a rebuild every frame.
+            if(auto *text = dynamic_cast<Rml::ElementText *>(element->GetFirstChild()))
+                text->SetText(value);
+            else if(!value.empty())
+                element->AppendChild(element->GetOwnerDocument()->CreateTextNode(value));
         }
 
         static void applytone(Rml::Element *element, int tone)

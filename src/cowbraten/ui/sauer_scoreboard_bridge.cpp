@@ -1,12 +1,13 @@
 #include "engine.h"
 #include "game.h"
+#include "../cowbraten/match_duels.h"
 #include "weaponstats.h"
 #include "sauer_scoreboard_bridge.h"
 
 namespace game
 {
     extern int showclientnum, showpj, showping, showspectators;
-    extern int hidefrags, showdeaths;
+    extern int hidefrags, showvs, showdeaths;
     namespace mod
     {
         extern int showsuicides, showflags, showkpd, showaccuracy;
@@ -30,6 +31,7 @@ namespace cowui
             result.show_flags = m_check(game::gamemode, M_CTF) && game::mod::showflags;
             result.show_frags = !game::cmode || !game::cmode->hidefrags() ||
                 !game::hidefrags;
+            result.show_vs = game::showvs;
             result.show_deaths = game::showdeaths;
             result.show_suicides = game::mod::showsuicides;
             result.show_kpd = game::mod::showkpd;
@@ -64,6 +66,7 @@ namespace cowui
             row.privilege = player->privilege;
             row.flags = player->flags;
             row.frags = player->frags;
+            copystring(row.vs, game::duelscore(player->clientnum).text);
             row.deaths = player->deaths;
             row.suicides = player->suicides;
             row.ping = network_player->state == CS_LAGGED ? -1 : network_player->ping;

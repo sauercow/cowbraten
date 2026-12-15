@@ -606,6 +606,7 @@ namespace cowui
             bool show_frags;
             bool show_deaths;
             bool show_suicides;
+            bool show_vs;
             bool show_kpd;
             bool show_accuracy;
             bool show_damage;
@@ -967,6 +968,7 @@ namespace cowui
         bool writehidefrags(bool show_column, ScoreboardColumns &result);
         bool writeshowdeaths(bool enabled, ScoreboardColumns &result);
         bool writeshowsuicides(bool enabled, ScoreboardColumns &result);
+        bool writeshowvs(bool enabled, ScoreboardColumns &result);
         bool writeshowkpd(bool enabled, ScoreboardColumns &result);
         bool writeshowaccuracy(bool enabled, ScoreboardColumns &result);
         bool writeshowdamage(bool enabled, ScoreboardColumns &result);

@@ -1,4 +1,5 @@
 #include "game.h"
+#include "../cowbraten/match_duels.h"
 #include "weaponstats.h"
 #include "../cowbraten/ui/frag_feedback_snapshot.h"
 #include "../cowbraten/ui/gameplay_hud_snapshot.h"
@@ -672,6 +673,19 @@ namespace game
         return true;
     }
 
+    static MatchDuels duels;
+
+    DuelScore duelscore(int opponent)
+    {
+        fpsent *viewer = hudplayer();
+        const int cn = viewer->clientnum;
+        DuelScore result = { "-" };
+        if(viewer->state != CS_SPECTATOR && cn != opponent &&
+           MatchDuels::valid(cn) && MatchDuels::valid(opponent))
+            formatstring(result.text, "%d-%d", duels.kills[cn][opponent], duels.kills[opponent][cn]);
+        return result;
+    }
+
     void killed(fpsent *d, fpsent *actor, int fragdelta)
     {
         if(d->state==CS_EDITING)
@@ -682,6 +696,9 @@ namespace game
             return;
         }
         else if((d->state!=CS_ALIVE && d->state != CS_LAGGED && d->state != CS_SPAWNING) || intermission) return;
+
+        if(actor->type == ENT_PLAYER && d->type == ENT_PLAYER && !isteam(actor->team, d->team))
+            duels.record(actor->clientnum, d->clientnum);
 
         int streakfrag = updatekillstreak(d, actor, fragdelta);
 
@@ -859,6 +876,7 @@ namespace game
             if(followdir) nextfollow(followdir);
             else stopfollowing();
         }
+        duels.forget(cn);
         unignore(cn);
         fpsent *d = clients[cn];
         if(!d) return;
@@ -896,6 +914,8 @@ namespace game
         clearragdolls();
 
         clearteaminfo();
+
+        duels.reset();
 
         // reset perma-state
         loopv(players)

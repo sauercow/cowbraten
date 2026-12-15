@@ -13,7 +13,7 @@ namespace cowui
             int seconds_remaining;
             bool intermission;
             bool paused;
-            bool show_flags, show_frags, show_deaths, show_suicides;
+            bool show_flags, show_frags, show_vs, show_deaths, show_suicides;
             bool show_kpd, show_accuracy, show_damage, show_damage_received;
             bool show_ping, show_pj, show_client_num;
         };
@@ -31,6 +31,7 @@ namespace cowui
             bool spectator;
             bool dead;
             int privilege;
+            char vs[24];
             int flags, frags, deaths, suicides, ping, pj;
             float kpd, accuracy, damage, damage_received;
         };

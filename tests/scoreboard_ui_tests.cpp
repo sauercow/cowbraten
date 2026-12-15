@@ -1,3 +1,4 @@
+#include "../src/cowbraten/match_duels.h"
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -36,6 +37,28 @@ int main()
     const std::string cube_text = readfile(
         "../src/cowbraten/ui/cube_text.h");
     const std::string legacy = readfile("../src/fpsgame/scoreboard.cpp");
+
+    game::MatchDuels duels;
+    for(int i = 0; i < 3; ++i) duels.record(5, 9);
+    duels.record(9, 5);
+    duels.record(5, 5);
+    duels.record(5, 128);
+    check(duels.kills[5][9] == 3 && duels.kills[9][5] == 1 && !duels.kills[5][5],
+        "3-1 duel counts both directions and excludes suicides");
+    duels.forget(9);
+    check(!duels.kills[5][9] && !duels.kills[9][5] && duels.kills[5][128] == 1,
+        "reused client numbers start fresh without affecting other duels");
+    duels.reset();
+    check(!duels.kills[5][128], "new match clears duel history");
+    check(rml.find("score-vs\" data-if=\"show_vs\"><b>VS</b></span>") != std::string::npos &&
+          rml.find("data-if=\"show_vs\">{{ player.vs }}") != std::string::npos &&
+          model.find("vs == other.vs") != std::string::npos,
+        "VS column updates even when only the duel changes");
+
+    check(legacy.find("VARP(showvs, 0, 1, 1)") != std::string::npos &&
+          bridge.find("result.show_vs = game::showvs") != std::string::npos &&
+          model.find("SYNC_VALUE(show_vs, state.show_vs)") != std::string::npos,
+        "persistent showvs controls the live scoreboard independently");
 
     check(!rml.empty() && !style.empty() && !model.empty(),
         "load live scoreboard document, style, and model");

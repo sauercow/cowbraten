@@ -9,7 +9,7 @@ RMLUI_BUILD ?= ../build/rmlui-x86_64-linux-Release
 rmlui:
 	$(MAKE) -C ../src rmlui
 
-ui_update_tests: ui_update_tests.cpp $(RMLUI_BUILD)/librmlui.a
+ui_update_tests: ui_update_tests.cpp ../src/cowbraten/ui/rml_frag_feedback.h $(RMLUI_BUILD)/librmlui.a
 	$(CXX) $(CXXFLAGS) -DRMLUI_STATIC_LIB -I../src/third_party/RmlUi/Include -o $@ $< $(RMLUI_BUILD)/librmlui.a $$(pkg-config --libs freetype2)
 
 $(RMLUI_BUILD)/librmlui.a: rmlui
@@ -52,7 +52,7 @@ game_setup_ui_tests: game_setup_ui_tests.cpp ../data/cowbraten/ui/default/screen
 system_ui_tests: system_ui_tests.cpp ../data/cowbraten/ui/default/screens/system.rml ../data/cowbraten/ui/default/styles/system.rcss ../src/cowbraten/ui/rml_system.cpp ../src/cowbraten/ui/sauer_admin_bridge.cpp
 	$(CXX) $(CXXFLAGS) -o $@ system_ui_tests.cpp
 
-scoreboard_ui_tests: scoreboard_ui_tests.cpp ../data/cowbraten/ui/default/screens/scoreboard.rml ../data/cowbraten/ui/default/styles/scoreboard.rcss ../src/cowbraten/ui/rml_scoreboard.cpp ../src/cowbraten/ui/cube_text.h ../src/cowbraten/ui/sauer_scoreboard_bridge.cpp
+scoreboard_ui_tests: scoreboard_ui_tests.cpp ../src/cowbraten/match_duels.h ../data/cowbraten/ui/default/screens/scoreboard.rml ../data/cowbraten/ui/default/styles/scoreboard.rcss ../src/cowbraten/ui/rml_scoreboard.cpp ../src/cowbraten/ui/cube_text.h ../src/cowbraten/ui/sauer_scoreboard_bridge.cpp
 	$(CXX) $(CXXFLAGS) -o $@ scoreboard_ui_tests.cpp
 
 hud_layout_tests: hud_layout_tests.cpp ../src/fpsgame/fps.cpp ../src/fpsgame/game.h ../src/fpsgame/ctf.h ../src/fpsgame/collect.h ../src/cowbraten/ui/gameplay_hud_snapshot.h ../src/cowbraten/ui/rml_gameplay_hud.h ../src/cowbraten/ui/rml_frag_feedback.h ../src/cowbraten/ui/ui.cpp ../data/cowbraten/ui/default/screens/gameplay_hud.rml

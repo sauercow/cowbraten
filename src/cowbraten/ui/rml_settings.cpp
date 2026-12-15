@@ -625,6 +625,7 @@ namespace cowui
             constructor.Bind("scoreboard_frags", &scoreboard_frags) &&
             constructor.Bind("scoreboard_deaths", &scoreboard_deaths) &&
             constructor.Bind("scoreboard_suicides", &scoreboard_suicides) &&
+            constructor.Bind("scoreboard_vs", &scoreboard_vs) &&
             constructor.Bind("scoreboard_kpd", &scoreboard_kpd) &&
             constructor.Bind("scoreboard_accuracy", &scoreboard_accuracy) &&
             constructor.Bind("scoreboard_damage", &scoreboard_damage) &&
@@ -639,6 +640,7 @@ namespace cowui
             constructor.BindEventCallback("select_scoreboard_frags", &RmlSettings::selectscoreboardfrags, this) &&
             constructor.BindEventCallback("select_scoreboard_deaths", &RmlSettings::selectscoreboarddeaths, this) &&
             constructor.BindEventCallback("select_scoreboard_suicides", &RmlSettings::selectscoreboardsuicides, this) &&
+            constructor.BindEventCallback("select_scoreboard_vs", &RmlSettings::selectscoreboardvs, this) &&
             constructor.BindEventCallback("select_scoreboard_kpd", &RmlSettings::selectscoreboardkpd, this) &&
             constructor.BindEventCallback("select_scoreboard_accuracy", &RmlSettings::selectscoreboardaccuracy, this) &&
             constructor.BindEventCallback("select_scoreboard_damage", &RmlSettings::selectscoreboarddamage, this) &&
@@ -2424,6 +2426,7 @@ namespace cowui
         scoreboard_frags = false;
         scoreboard_deaths = false;
         scoreboard_suicides = false;
+        scoreboard_vs = false;
         scoreboard_kpd = false;
         scoreboard_accuracy = false;
         scoreboard_damage = false;
@@ -7609,6 +7612,11 @@ namespace cowui
             scoreboard_suicides = state.show_suicides;
             model.DirtyVariable("scoreboard_suicides");
         }
+        if(scoreboard_vs != state.show_vs)
+        {
+            scoreboard_vs = state.show_vs;
+            model.DirtyVariable("scoreboard_vs");
+        }
         if(scoreboard_kpd != state.show_kpd)
         {
             scoreboard_kpd = state.show_kpd;
@@ -7756,6 +7764,20 @@ namespace cowui
         const bool enabled = arguments[0].Get<bool>();
         settings::ScoreboardColumns state = {};
         const bool accepted = settings::writeshowsuicides(enabled, state);
+        finishscoreboardwrite(accepted, state);
+    }
+
+    void RmlSettings::selectscoreboardvs(
+        Rml::DataModelHandle, Rml::Event &event,
+        const Rml::VariantList &arguments)
+    {
+        event.StopPropagation();
+        if(arguments.size() != 1 || !scoreboard_available)
+            return;
+
+        const bool enabled = arguments[0].Get<bool>();
+        settings::ScoreboardColumns state = {};
+        const bool accepted = settings::writeshowvs(enabled, state);
         finishscoreboardwrite(accepted, state);
     }
 

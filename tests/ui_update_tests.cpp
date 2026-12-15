@@ -3,6 +3,15 @@
 #include <RmlUi/Core/RenderInterface.h>
 
 #include <iostream>
+#include <filesystem>
+#include <cstring>
+#include "../src/cowbraten/ui/rml_frag_feedback.h"
+
+// Only ASCII fixtures are needed to exercise RmlUi text node lifetime.
+std::string cowui::sauertext::utf8(const char *text, std::size_t length)
+{
+    return std::string(text, length);
+}
 
 namespace
 {
@@ -98,6 +107,30 @@ int main()
     menu->Close();
     context->Update(false);
     check(context->GetNumDocuments() == 1, "closed hidden documents are released");
+    cowui::RmlFragFeedback feedback;
+    const auto cwd = std::filesystem::current_path();
+    if(!std::filesystem::exists("data/cowbraten")) std::filesystem::current_path("..");
+    const bool loaded = feedback.init(context);
+    std::filesystem::current_path(cwd);
+    check(loaded, "load frag feedback document");
+    if(loaded)
+    {
+        cowui::FragFeedbackSnapshot state;
+        state.count = 1;
+        state.rows[0].timestamp = 100;
+        std::strcpy(state.rows[0].attacker, "Touche'");
+        std::strcpy(state.rows[0].victim, "<A&B>");
+        feedback.sync(state);
+        feedback.update(100, true);
+        auto *source = feedback.getdocument()->GetElementById("cow-frag-source-0");
+        auto *target = feedback.getdocument()->GetElementById("cow-frag-target-0");
+        auto first = source->GetFirstChild()->GetObserverPtr();
+        for(int i = 1; i <= 60; ++i) feedback.update(100 + i * 16, true);
+        check(first && first.get() == source->GetFirstChild() &&
+              source->GetInnerRML() == "Touche'" && target->GetInnerRML() == "&lt;A&amp;B&gt;",
+            "apostrophes keep the same frag text node and markup remains literal");
+        feedback.shutdown(context);
+    }
     Rml::Shutdown();
     return failures ? 1 : 0;
 }

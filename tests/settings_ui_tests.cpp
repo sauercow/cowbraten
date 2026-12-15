@@ -44,6 +44,13 @@ int main()
     check(!rml.empty(), "load Settings RML");
     check(!implementation.empty(), "load Settings action implementation");
 
+    check(rml.find("select_scoreboard_vs(ev.checked)") != std::string::npos &&
+          implementation.find("settings::writeshowvs(enabled, state)") != std::string::npos &&
+          settings_api.find("sauersettings::writeshowvs") != std::string::npos &&
+          bridge.find("getident(\"showvs\")") != std::string::npos &&
+          bridge.find("writescoreboardboolean(showvsident(), enabled, result)") != std::string::npos,
+        "VS checkbox writes the same showvs variable as the console");
+
     const std::regex input_pattern("<input[\\s\\S]*?/>");
     const std::regex literal_value_pattern("(^|[[:space:]])value[[:space:]]*=");
     std::size_t bound_ranges = 0;

@@ -793,6 +793,14 @@ namespace cowui
                 : nullptr;
         }
 
+        static ident *showvsident()
+        {
+            ident *id = getident("showvs");
+            return id && id->type == ID_VAR
+                ? id
+                : nullptr;
+        }
+
         static ident *showkpdident()
         {
             ident *id = getident("showkpd");
@@ -4974,6 +4982,7 @@ namespace cowui
             result.show_frags = false;
             result.show_deaths = false;
             result.show_suicides = false;
+            result.show_vs = false;
             result.show_kpd = false;
             result.show_accuracy = false;
             result.show_damage = false;
@@ -4990,6 +4999,7 @@ namespace cowui
             ident *frags_id = hidefragsident();
             ident *deaths_id = showdeathsident();
             ident *suicides_id = showsuicidesident();
+            ident *vs_id = showvsident();
             ident *kpd_id = showkpdident();
             ident *accuracy_id = showaccuracyident();
             ident *damage_id = showdamageident();
@@ -5001,6 +5011,7 @@ namespace cowui
                !frags_id || !frags_id->storage.i ||
                !deaths_id || !deaths_id->storage.i ||
                !suicides_id || !suicides_id->storage.i ||
+               !vs_id || !vs_id->storage.i ||
                !kpd_id || !kpd_id->storage.i ||
                !accuracy_id || !accuracy_id->storage.i ||
                !damage_id || !damage_id->storage.i ||
@@ -5017,6 +5028,7 @@ namespace cowui
             result.show_frags = *frags_id->storage.i != 1;
             result.show_deaths = *deaths_id->storage.i != 0;
             result.show_suicides = *suicides_id->storage.i != 0;
+            result.show_vs = *vs_id->storage.i != 0;
             result.show_kpd = *kpd_id->storage.i != 0;
             result.show_accuracy = *accuracy_id->storage.i != 0;
             result.showdamage = *damage_id->storage.i;
@@ -5133,6 +5145,11 @@ namespace cowui
                 showsuicidesident(),
                 enabled,
                 result);
+        }
+
+        bool writeshowvs(bool enabled, ScoreboardColumns &result)
+        {
+            return writescoreboardboolean(showvsident(), enabled, result);
         }
 
         bool writeshowkpd(bool enabled, ScoreboardColumns &result)

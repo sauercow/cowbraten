@@ -30,7 +30,7 @@ namespace cowui
             bool dead = false, privileged = false;
             bool good_team = false, evil_team = false;
             Rml::String group_title, name, role;
-            Rml::String flags, frags, deaths, suicides, kpd, accuracy;
+            Rml::String flags, frags, vs, deaths, suicides, kpd, accuracy;
             Rml::String damage, damage_received, ping, pj, client_num;
 
             bool operator==(const Row &other) const;
@@ -48,7 +48,7 @@ namespace cowui
         Rml::String left_team_title = "GOOD", right_team_title = "EVIL";
         bool team_mode = false, has_spectators = false;
         bool requested = false, document_visible = false, load_attempted = false;
-        bool show_flags = false, show_frags = true, show_deaths = false;
+        bool show_flags = false, show_frags = true, show_vs = true, show_deaths = false;
         bool show_suicides = false, show_kpd = false, show_accuracy = false;
         bool show_damage = false, show_damage_received = false;
         bool show_ping = true, show_pj = false, show_client_num = false;

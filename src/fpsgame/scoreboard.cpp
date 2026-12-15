@@ -1,11 +1,13 @@
 // creation of scoreboard
 #include "game.h"
+#include "../cowbraten/match_duels.h"
 #include "ui/ui.h"
 
 namespace game
 {
     VARP(scoreboard2d, 0, 1, 1);
     VARP(showservinfo, 0, 1, 1);
+    VARP(showvs, 0, 1, 1);
     VARP(showclientnum, 0, 0, 1);
     VARP(showpj, 0, 0, 1);
     VARP(showping, 0, 1, 2);
@@ -254,6 +256,15 @@ namespace game
                 g.strut(6);
                 g.text("frags", COL_YELLOWISH);
                 loopscoregroup(o, g.textf("%d", COL_WHITE, NULL, o->frags));
+                g.poplist();
+            }
+
+            if(showvs)
+            {
+                g.pushlist();
+                g.strut(6);
+                g.text("VS", COL_YELLOWISH);
+                loopscoregroup(o, g.text(duelscore(o->clientnum).text, COL_WHITE));
                 g.poplist();
             }
 
