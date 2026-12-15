@@ -492,11 +492,13 @@ namespace cowui
             constructor.Bind("blood", &blood) &&
             constructor.Bind("hit_sound", &hit_sound) &&
             constructor.Bind("outline_capture_meters", &outline_capture_meters) &&
+            constructor.Bind("player_highlight_ctf_only", &player_highlight_ctf_only) &&
             constructor.Bind("show_scoreboard_at_death", &show_scoreboard_at_death) &&
             constructor.Bind("game_feedback_status", &game_feedback_status) &&
             constructor.BindEventCallback("select_blood", &RmlSettings::selectblood, this) &&
             constructor.BindEventCallback("select_hit_sound", &RmlSettings::selecthitsound, this) &&
             constructor.BindEventCallback("select_outline_capture_meters", &RmlSettings::selectoutlinecapturemeters, this) &&
+            constructor.BindEventCallback("select_player_highlight_ctf_only", &RmlSettings::selectplayerhighlightctfonly, this) &&
             constructor.BindEventCallback("select_show_scoreboard_at_death", &RmlSettings::selectshowscoreboardatdeath, this) &&
             constructor.Bind("trail_colors_available", &trail_colors_available) &&
             constructor.Bind(
@@ -2345,6 +2347,7 @@ namespace cowui
         blood = true;
         hit_sound = false;
         outline_capture_meters = false;
+        player_highlight_ctf_only = false;
         show_scoreboard_at_death = true;
         game_feedback_status.clear();
         trail_colors_available = false;
@@ -6522,6 +6525,11 @@ namespace cowui
             outline_capture_meters = state.outline_capture_meters;
             model.DirtyVariable("outline_capture_meters");
         }
+        if(player_highlight_ctf_only != state.player_highlight_ctf_only)
+        {
+            player_highlight_ctf_only = state.player_highlight_ctf_only;
+            model.DirtyVariable("player_highlight_ctf_only");
+        }
         if(show_scoreboard_at_death != state.show_scoreboard_at_death)
         {
             show_scoreboard_at_death = state.show_scoreboard_at_death;
@@ -6593,6 +6601,28 @@ namespace cowui
         const bool enabled = arguments[0].Get<bool>();
         settings::GameFeedback state = {};
         const bool accepted = settings::writeoutlinemeters(enabled, state);
+        const bool available = accepted ||
+            settings::readgamefeedback(state);
+        presentgamefeedback(state, available);
+        if(!accepted && available)
+        {
+            game_feedback_status =
+                "Change not accepted; current engine state is shown";
+            model.DirtyVariable("game_feedback_status");
+        }
+    }
+
+    void RmlSettings::selectplayerhighlightctfonly(
+        Rml::DataModelHandle, Rml::Event &event,
+        const Rml::VariantList &arguments)
+    {
+        event.StopPropagation();
+        if(arguments.size() != 1 || !game_feedback_available)
+            return;
+
+        const bool enabled = arguments[0].Get<bool>();
+        settings::GameFeedback state = {};
+        const bool accepted = settings::writeplayerhighlightctfonly(enabled, state);
         const bool available = accepted ||
             settings::readgamefeedback(state);
         presentgamefeedback(state, available);

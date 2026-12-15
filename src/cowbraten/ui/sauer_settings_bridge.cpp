@@ -72,6 +72,14 @@ namespace cowui
                 : nullptr;
         }
 
+        static ident *playerhighlightctfonlyident()
+        {
+            ident *id = getident("playerhighlightctfonly");
+            return id && id->type == ID_VAR
+                ? id
+                : nullptr;
+        }
+
         static ident *deathscoreident()
         {
             ident *id = getident("deathscore");
@@ -1077,15 +1085,18 @@ namespace cowui
             result.blood = false;
             result.hit_sound = false;
             result.outline_capture_meters = false;
+            result.player_highlight_ctf_only = false;
             result.show_scoreboard_at_death = false;
 
             ident *blood_id = bloodident();
             ident *hitsound_id = hitsoundident();
             ident *meters_id = outlinemetersident();
+            ident *highlight_id = playerhighlightctfonlyident();
             ident *death_id = deathscoreident();
             if(!blood_id || !blood_id->storage.i ||
                !hitsound_id || !hitsound_id->storage.i ||
                !meters_id || !meters_id->storage.i ||
+               !highlight_id || !highlight_id->storage.i ||
                !death_id || !death_id->storage.i)
             {
                 return false;
@@ -1094,6 +1105,7 @@ namespace cowui
             result.blood = *blood_id->storage.i != 0;
             result.hit_sound = *hitsound_id->storage.i != 0;
             result.outline_capture_meters = *meters_id->storage.i != 0;
+            result.player_highlight_ctf_only = *highlight_id->storage.i != 0;
             result.show_scoreboard_at_death = *death_id->storage.i != 0;
             return true;
         }
@@ -1135,6 +1147,14 @@ namespace cowui
         {
             return writegamefeedbackboolean(
                 outlinemetersident(),
+                enabled,
+                result);
+        }
+
+        bool writeplayerhighlightctfonly(bool enabled, GameFeedback &result)
+        {
+            return writegamefeedbackboolean(
+                playerhighlightctfonlyident(),
                 enabled,
                 result);
         }

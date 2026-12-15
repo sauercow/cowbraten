@@ -47,6 +47,7 @@ namespace cowui
             bool blood;
             bool hit_sound;
             bool outline_capture_meters;
+            bool player_highlight_ctf_only;
             bool show_scoreboard_at_death;
         };
 
@@ -719,6 +720,7 @@ namespace cowui
         bool writeblood(bool enabled, GameFeedback &result);
         bool writehitsound(bool enabled, GameFeedback &result);
         bool writeoutlinemeters(bool enabled, GameFeedback &result);
+        bool writeplayerhighlightctfonly(bool enabled, GameFeedback &result);
         bool writedeathscore(bool enabled, GameFeedback &result);
 
         bool readtrailcolors(TrailColors &result);

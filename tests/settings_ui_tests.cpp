@@ -44,6 +44,15 @@ int main()
     check(!rml.empty(), "load Settings RML");
     check(!implementation.empty(), "load Settings action implementation");
 
+    const std::string render = readfile("../src/fpsgame/render.cpp");
+    check(rml.find("select_player_highlight_ctf_only(ev.checked)") != std::string::npos &&
+          implementation.find("settings::writeplayerhighlightctfonly(enabled, state)") != std::string::npos &&
+          settings_api.find("sauersettings::writeplayerhighlightctfonly(") != std::string::npos &&
+          bridge.find("getident(\"playerhighlightctfonly\")") != std::string::npos &&
+          render.find("VARP(playerhighlightctfonly, 0, 0, 1)") != std::string::npos &&
+          render.find("social::highlights() && (!playerhighlightctfonly || m_ctf_only)") != std::string::npos,
+        "CTF-only outlines are opt-in and respect the global player highlight switch");
+
     check(rml.find("select_scoreboard_vs(ev.checked)") != std::string::npos &&
           implementation.find("settings::writeshowvs(enabled, state)") != std::string::npos &&
           settings_api.find("sauersettings::writeshowvs") != std::string::npos &&

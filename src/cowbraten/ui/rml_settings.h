@@ -210,6 +210,8 @@ namespace cowui
             const Rml::VariantList &arguments);
         void selectoutlinecapturemeters(Rml::DataModelHandle,
             Rml::Event &event, const Rml::VariantList &arguments);
+        void selectplayerhighlightctfonly(Rml::DataModelHandle,
+            Rml::Event &event, const Rml::VariantList &arguments);
         void selectshowscoreboardatdeath(Rml::DataModelHandle,
             Rml::Event &event, const Rml::VariantList &arguments);
         bool refreshinterface();
@@ -811,6 +813,7 @@ namespace cowui
         bool blood = true;
         bool hit_sound = false;
         bool outline_capture_meters = false;
+        bool player_highlight_ctf_only = false;
         bool show_scoreboard_at_death = true;
         Rml::String game_feedback_status;
         bool trail_colors_available = false;

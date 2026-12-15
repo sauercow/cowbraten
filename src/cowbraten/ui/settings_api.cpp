@@ -117,6 +117,7 @@ namespace cowui
             result.blood = source.blood;
             result.hit_sound = source.hit_sound;
             result.outline_capture_meters = source.outline_capture_meters;
+            result.player_highlight_ctf_only = source.player_highlight_ctf_only;
             result.show_scoreboard_at_death = source.show_scoreboard_at_death;
         }
 
@@ -148,6 +149,15 @@ namespace cowui
         {
             sauersettings::GameFeedback legacy = {};
             const bool accepted = sauersettings::writeoutlinemeters(
+                enabled, legacy);
+            copygamefeedback(legacy, result);
+            return accepted;
+        }
+
+        bool writeplayerhighlightctfonly(bool enabled, GameFeedback &result)
+        {
+            sauersettings::GameFeedback legacy = {};
+            const bool accepted = sauersettings::writeplayerhighlightctfonly(
                 enabled, legacy);
             copygamefeedback(legacy, result);
             return accepted;

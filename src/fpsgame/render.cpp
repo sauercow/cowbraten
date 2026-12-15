@@ -295,6 +295,7 @@ namespace game
         return offset;
     }
 
+    VARP(playerhighlightctfonly, 0, 0, 1);
     static vector<fpsent *> highlighted;
     bool havehighlights() { return !highlighted.empty(); }
 
@@ -310,6 +311,7 @@ namespace game
 
     void rendergame(bool mainpass)
     {
+        const bool showhighlights = mainpass && social::highlights() && (!playerhighlightctfonly || m_ctf_only);
         if(mainpass) highlighted.shrink(0);
         if(mainpass) ai::render();
 
@@ -331,7 +333,7 @@ namespace game
             int team = 0;
             if(teamskins || m_teammode) team = isteam(player1->team, d->team) ? 1 : 2;
             renderplayer(d, getplayermodelinfo(d), team, 1, mainpass);
-            if(mainpass && d->state == CS_ALIVE && social::highlights() &&
+            if(showhighlights && d->state == CS_ALIVE &&
                (social::clientmarks(d->clientnum) & social::Highlight)) highlighted.add(d);
 
             vec dir = vec(d->o).sub(camera1->o);

@@ -273,6 +273,23 @@
 
                             <div class="settings-display-row settings-control-divider">
                                 <div class="settings-control-copy">
+                                    <div class="settings-control-title">Player Highlight in CTF Only</div>
+                                    <div class="settings-control-description">
+                                        Limit yellow outlines on marked players to CTF, Insta CTF and Effic CTF. Enable Player Highlight in Friends to see outlines.
+                                    </div>
+                                </div>
+                                <label class="checkbox-row settings-display-toggle">
+                                    <input class="checkbox" type="checkbox"
+                                        data-attrif-checked="player_highlight_ctf_only"
+                                        data-attrif-disabled="!game_feedback_available"
+                                        data-event-change="select_player_highlight_ctf_only(ev.checked)" />
+                                    <span data-if="player_highlight_ctf_only">On</span>
+                                    <span data-if="!player_highlight_ctf_only">Off</span>
+                                </label>
+                            </div>
+
+                            <div class="settings-display-row settings-control-divider">
+                                <div class="settings-control-copy">
                                     <div class="settings-control-title">Show Scoreboard at Death</div>
                                     <div class="settings-control-description">
                                         Open the scoreboard when you die or are force-killed. Turning this off does not close a scoreboard that is already open.
