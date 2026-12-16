@@ -433,7 +433,8 @@ namespace cowui
                     if(error) *error = "Unsupported demo version";
                     return false;
                 }
-                int duration = 0;
+                int duration = -1;
+                bool partial = false;
                 bool first_reliable = true;
                 std::map<int, Participant> participants;
                 std::set<int> active, ever_active;
@@ -443,9 +444,18 @@ namespace cowui
                 {
                     std::array<unsigned char, 12> stamp{};
                     const int count = gzread(file, stamp.data(), unsigned(stamp.size()));
-                    if(count == 0) break;
+                    // Like readdemo(), keep complete packets before an unfinished tail.
+                    // A recording interrupted between packets can also lack the gzip trailer.
+                    if(count == 0 && duration >= 0)
+                    {
+                        int code;
+                        gzerror(file, &code);
+                        partial = code == Z_BUF_ERROR;
+                        break;
+                    }
                     if(count != int(stamp.size()))
                     {
+                        if(duration >= 0 && gzeof(file)) { partial = true; break; }
                         gzclose(file);
                         if(error) *error = "Truncated demo record";
                         return false;
@@ -463,6 +473,7 @@ namespace cowui
                     std::vector<unsigned char> payload(static_cast<std::size_t>(length));
                     if(length && gzread(file, payload.data(), unsigned(length)) != length)
                     {
+                        if(duration >= 0 && gzeof(file)) { partial = true; break; }
                         gzclose(file);
                         if(error) *error = "Truncated demo packet";
                         return false;
@@ -477,6 +488,7 @@ namespace cowui
                     else if(channel == 1) parse_participation_event(payload.data(), payload.size(), participants, active, ever_active, peak_active);
                 }
                 gzclose(file);
+                entry.status = partial ? "Partial" : "Ready";
                 entry.duration_ms = duration;
                 if(!participants.empty())
                 {
@@ -719,7 +731,10 @@ namespace cowui
                 const std::int64_t modified = ec ? 0 : unix_time(fs::last_write_time(path, ec));
                 Entry *existing = nullptr;
                 for(Entry &entry : records) if(!entry.trashed && entry.path == path) { existing = &entry; break; }
-                if(existing && existing->size == size && existing->modified == modified) continue;
+                // Retry cached failures from the old all-or-nothing packet reader.
+                if(existing && existing->size == size && existing->modified == modified &&
+                   existing->status != "Corrupt: Truncated demo record" &&
+                   existing->status != "Corrupt: Truncated demo packet") continue;
                 Entry indexed;
                 std::string parse_error;
                 index_path(path, indexed, &parse_error);
@@ -768,8 +783,7 @@ namespace cowui
                 if(fs::exists(sidecar, ec)) entry.format = "DMO + HD";
                 infer_filename(entry);
                 std::string parse_error;
-                if(read_demo(path, entry, &parse_error)) entry.status = "Ready";
-                else
+                if(!read_demo(path, entry, &parse_error))
                 {
                     entry.status = "Corrupt: " + parse_error;
                     entry.playable = false;

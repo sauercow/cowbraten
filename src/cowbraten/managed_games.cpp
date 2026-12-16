@@ -135,7 +135,7 @@ namespace server {
         len = strlen(basename);
         if(len < 4 || strcasecmp(&basename[len-4], ".dmo")) concatstring(basename, ".dmo");
 
-        const char* fname = getdemofile(basename, true);
+        const char* fname = getdemofile(basename);
         return fname ? fname : basename;
     }
 
@@ -143,7 +143,7 @@ namespace server {
     {
         const char *fname = demofilename(povcn);
         if(!fname) { conoutf(CON_WARN, "could not build demo file name"); return false; }
-        stream *f = openrawfile(fname, "wb");
+        stream *f = openconfiguredoutput(fname, "wb");
         if(!f) { conoutf(CON_WARN, "could not open %s to save demo", fname); return false; }
         f->write(d.data, d.len);
         conoutf("saved demo \"%s\"", fname);

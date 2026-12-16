@@ -32,8 +32,7 @@ namespace cowui
         const char *demo_directory()
         {
             static string result;
-            formatstring(result, "%s%s", homedir[0] ? homedir : "", server::demodir[0] ? server::demodir : "demo");
-            path(result);
+            resolveprofilepath(result, server::demodir[0] ? server::demodir : "demo");
             return result;
         }
 

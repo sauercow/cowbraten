@@ -889,18 +889,13 @@ namespace server
 
     SVARP(demodir, "demo");
 
-    const char *getdemofile(const char *file, bool init)
+    const char *getdemofile(const char *file)
     {
         if(!demodir[0]) return NULL;
         static string buf;
         copystring(buf, demodir);
-        int dirlen = strlen(buf);
-        if(buf[dirlen] != '/' && buf[dirlen] != '\\' && dirlen+1 < (int)sizeof(buf)) { buf[dirlen++] = '/'; buf[dirlen] = '\0'; }
-        if(init)
-        {
-            const char *dir = findfile(buf, "w");
-            if(!fileexists(dir, "w")) createdir(dir);
-        }
+        const size_t len = strlen(buf);
+        if(!len || (buf[len-1] != '/' && buf[len-1] != '\\')) concatstring(buf, "/");
         concatstring(buf, file);
         return buf;
     }
@@ -910,7 +905,7 @@ namespace server
         stream *scan = NULL;
 
         // Open a second stream so the real playback stream remains untouched.
-        if(const char *buf = getdemofile(file, false))
+        if(const char *buf = getdemofile(file))
             scan = opengzfile(buf, "rb");
 
         if(!scan)
@@ -972,7 +967,7 @@ namespace server
     {
         stream *scan = NULL;
 
-        if(const char *buf = getdemofile(file, false))
+        if(const char *buf = getdemofile(file))
             scan = opengzfile(buf, "rb");
         if(!scan)
             scan = opengzfile(file, "rb");
@@ -1026,7 +1021,7 @@ namespace server
         demoheader hdr;
 
         msg[0] = '\0';
-        if(const char *buf = getdemofile(file, false)) playback = opengzfile(buf, "rb");
+        if(const char *buf = getdemofile(file)) playback = opengzfile(buf, "rb");
         if(!playback) playback = opengzfile(file, "rb");
         if(!playback) formatstring(msg, "could not read demo \"%s\"", file);
         else if(playback->read(&hdr, sizeof(demoheader)) != sizeof(demoheader) ||

@@ -2342,7 +2342,7 @@ namespace game
                 int len = strlen(fname);
                 if(len < 4 || strcasecmp(&fname[len-4], ".dmo")) concatstring(fname, ".dmo");
                 stream *demo = NULL;
-                if(const char *buf = server::getdemofile(fname, true)) demo = openrawfile(buf, "wb");
+                if(const char *buf = server::getdemofile(fname)) demo = openconfiguredoutput(buf, "wb");
                 if(!demo) demo = openrawfile(fname, "wb");
                 if(!demo) return;
                 conoutf("received demo \"%s\"", fname);

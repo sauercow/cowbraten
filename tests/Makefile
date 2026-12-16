@@ -25,10 +25,10 @@ character_compatibility_tests: character_compatibility_tests.cpp ../src/shared/s
 		-o $@ character_compatibility_tests.cpp ../src/shared/stream.cpp \
 		../src/cowbraten/ui/sauer_text_bridge.cpp -Wl,--gc-sections -lz $$(pkg-config --libs freetype2)
 
-demo_library_tests: demo_library_tests.cpp ../src/cowbraten/ui/demo_library.cpp ../src/cowbraten/ui/demo_library.h ../src/cowbraten/ui/sauer_text_bridge.cpp
+demo_library_tests: demo_library_tests.cpp demo_paths.cpp ../src/shared/stream.cpp ../src/cowbraten/ui/demo_library.cpp ../src/cowbraten/ui/demo_library.h ../src/cowbraten/ui/sauer_text_bridge.cpp
 	$(CXX) $(CXXFLAGS) -DSTANDALONE -ffunction-sections -fdata-sections \
 		-I../src/shared -I../src/engine -I../src/fpsgame -I../src/cowbraten \
-		-I../src/enet/include -I../src/cowbraten/ui -o $@ demo_library_tests.cpp \
+		-I../src/enet/include -I../src/cowbraten/ui -o $@ demo_library_tests.cpp demo_paths.cpp \
 		../src/cowbraten/ui/demo_library.cpp ../src/cowbraten/ui/sauer_text_bridge.cpp \
 		../src/shared/stream.cpp -Wl,--gc-sections -lz
 

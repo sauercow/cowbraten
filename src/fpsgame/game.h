@@ -1267,7 +1267,7 @@ namespace server
     extern void demorewind(int millis);
     extern bool demostep(int direction);
     extern bool setdemoplaybackspeed(int speed);
-    extern const char *getdemofile(const char *file, bool init);
+    extern const char *getdemofile(const char *file);
     extern void forcemap(const char *map, int mode);
     extern void forcepaused(bool paused);
     extern void forcegamespeed(int speed);

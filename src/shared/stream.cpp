@@ -474,6 +474,31 @@ const char *addpackagedir(const char *dir)
     return pf.dir;
 }
 
+static void createparentdirs(const char *filename)
+{
+    string dirs;
+    copystring(dirs, filename);
+    char *dir = strchr(dirs[0]==PATHDIV ? dirs+1 : dirs, PATHDIV);
+    while(dir)
+    {
+        *dir = '\0';
+        if(!fileexists(dirs, "d") && !createdir(dirs)) return;
+        *dir = PATHDIV;
+        dir = strchr(dir+1, PATHDIV);
+    }
+}
+
+void resolveprofilepath(string &result, const char *filename)
+{
+    bool absolute = filename[0] == '/';
+#ifdef WIN32
+    absolute = absolute || filename[0] == '\\' ||
+        (isalpha(uchar(filename[0])) && filename[1] == ':' && (filename[2] == '/' || filename[2] == '\\'));
+#endif
+    formatstring(result, "%s%s", absolute ? "" : homedir, filename);
+    path(result);
+}
+
 const char *findfile(const char *filename, const char *mode)
 {
     static string s;
@@ -483,16 +508,7 @@ const char *findfile(const char *filename, const char *mode)
         if(fileexists(s, mode)) return s;
         if(mode[0]=='w' || mode[0]=='a')
         {
-            string dirs;
-            copystring(dirs, s);
-            char *dir = strchr(dirs[0]==PATHDIV ? dirs+1 : dirs, PATHDIV);
-            while(dir)
-            {
-                *dir = '\0';
-                if(!fileexists(dirs, "d") && !createdir(dirs)) return s;
-                *dir = PATHDIV;
-                dir = strchr(dir+1, PATHDIV);
-            }
+            createparentdirs(s);
             return s;
         }
     }
@@ -1229,13 +1245,26 @@ struct utf8stream : stream
     bool flush() { return file->flush(); }
 };
 
-stream *openrawfile(const char *filename, const char *mode)
+static stream *openphysicalfile(const char *found, const char *mode)
 {
-    const char *found = findfile(filename, mode);
     if(!found) return NULL;
     filestream *file = new filestream;
     if(!file->open(found, mode)) { delete file; return NULL; }
     return file;
+}
+
+stream *openrawfile(const char *filename, const char *mode)
+{
+    return openphysicalfile(findfile(filename, mode), mode);
+}
+
+// Only explicitly configured destinations may bypass profile-relative writes.
+stream *openconfiguredoutput(const char *filename, const char *mode)
+{
+    string target;
+    resolveprofilepath(target, filename);
+    createparentdirs(target);
+    return openphysicalfile(target, mode);
 }
 
 stream *openfile(const char *filename, const char *mode)

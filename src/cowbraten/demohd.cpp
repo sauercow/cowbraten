@@ -304,7 +304,7 @@ namespace game
         copystring(hdloadedname, file);
         string candidate;
         candidate[0] = '\0';
-        if(const char *p = server::getdemofile(file, false))
+        if(const char *p = server::getdemofile(file))
         {
             copystring(candidate, p);
             if(readhdfile(candidate)) return;
@@ -493,7 +493,7 @@ namespace game
         sidecar[n - 4] = '\0';
         concatstring(sidecar, ".dmohd");
 
-        hdsidecar = openrawfile(sidecar, "wb");
+        hdsidecar = openconfiguredoutput(sidecar, "wb");
         if(!hdsidecar)
         {
             conoutf(CON_WARN, "HD demo: cannot create %s (regular demo continues)", sidecar);

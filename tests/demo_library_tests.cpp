@@ -16,6 +16,8 @@
 namespace fs = std::filesystem;
 using namespace cowui::demos;
 
+bool write_demo_fixture(const char *profile, const char *directory, const char *expected);
+
 void conoutfv(int, const char *, va_list) {}
 
 namespace
@@ -80,7 +82,7 @@ namespace
 
     void fixture(const fs::path &path, const std::string &map, int mode, int duration,
         const std::vector<std::pair<std::string, int>> &players,
-        const std::vector<std::vector<unsigned char>> &events = {})
+        const std::vector<std::vector<unsigned char>> &events = {}, unsigned trim = 0)
     {
         fs::create_directories(path.parent_path());
         gzFile file = gzopen(path.string().c_str(), "wb9");
@@ -99,6 +101,7 @@ namespace
             bytes.insert(bytes.end(), event.begin(), event.end()); event_time += 1000;
         }
         little32(bytes, duration); little32(bytes, 0); little32(bytes, 1); bytes.push_back(0);
+        bytes.resize(bytes.size() - trim);
         if(gzwrite(file, bytes.data(), unsigned(bytes.size())) != int(bytes.size())) throw std::runtime_error("cannot write fixture");
         gzclose(file);
     }
@@ -293,6 +296,38 @@ int main(int argc, char **argv)
         fs::remove(shortdemo); reopened.begin_refresh(); finish_refresh(reopened);
         bool short_found = false; for(const Entry &entry : reopened.entries()) if(entry.name == "short.dmo") short_found = true;
         check(!short_found, "reindex removes externally deleted files");
+
+        const fs::path partial = root / "partial.dmo", stamp = root / "stamp.dmo", empty = root / "empty.dmo";
+        fixture(partial, "complex", 5, 60000, {}, {spectator_event(1, true)}, 1);
+        fixture(stamp, "complex", 5, 60000, {}, {}, 8);
+        fixture(empty, "complex", 5, 60000, {}, {}, 14);
+        reopened.begin_refresh(); finish_refresh(reopened);
+        Entry *packet = reopened.find(partial.string());
+        const Entry *record = reopened.find(stamp.string()), *invalid = reopened.find(empty.string());
+        check(packet && packet->playable && packet->status == "Partial" && packet->duration_ms == 1000,
+            "incomplete packet keeps playback through last complete timestamp");
+        check(record && record->playable && record->status == "Partial" && record->duration_ms == 0,
+            "incomplete timestamp keeps the complete welcome packet");
+        check(invalid && !invalid->playable, "incomplete first packet cannot be played");
+        if(packet)
+        {
+            packet->playable = false;
+            packet->status = "Corrupt: Truncated demo packet";
+            packet->favorite = true;
+            reopened.save(&error);
+            Library retry;
+            retry.open(root.string(), &error); finish_refresh(retry);
+            const Entry *fixed = retry.find(partial.string());
+            check(fixed && fixed->playable && fixed->favorite, "recover cached truncation without losing favorite");
+        }
+
+        const std::string profile = (root / "profile").string();
+        const std::string relative = (root / "profile/demo").string();
+        const std::string absolute = (root / "profile/custom demos").string();
+        check(write_demo_fixture(profile.c_str(), "demo", relative.c_str()) &&
+              fs::exists(fs::path(relative) / "recording.dmo"), "relative demo directory uses profile");
+        check(write_demo_fixture(profile.c_str(), absolute.c_str(), absolute.c_str()) &&
+              fs::exists(fs::path(absolute) / "recording.dmo"), "absolute demo directory uses profile only once");
     }
     catch(const std::exception &exception)
     {

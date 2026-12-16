@@ -264,10 +264,10 @@ namespace game {
         if(len < 4 || strcasecmp(&fname[len-4], ".dmo")) concatstring(fname, ".dmo");
 
         string recordpath;
-        const char *buf = server::getdemofile(fname, true);
+        const char *buf = server::getdemofile(fname);
         if(buf)
         {
-            demo = openrawfile(buf, "w+b");
+            demo = openconfiguredoutput(buf, "w+b");
             if(demo) copystring(recordpath, buf);
         }
         if(!demo)

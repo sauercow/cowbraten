@@ -64,19 +64,21 @@
                 <div class="demo-table">
                     <div class="demo-grid demo-columns">
                         <div class="demo-cell-check"></div>
-                        <button class="demo-heading demo-cell-name" onclick="demos.sort.name">Name</button>
-                        <button class="demo-heading demo-cell-mode" onclick="demos.sort.mode">Mode</button>
-                        <button class="demo-heading demo-cell-map" onclick="demos.sort.map">Map</button>
-                        <button class="demo-heading demo-cell-duration" onclick="demos.sort.duration">Duration</button>
-                        <button class="demo-heading demo-cell-date" onclick="demos.sort.date">Date</button>
-                        <button class="demo-heading demo-cell-size" onclick="demos.sort.size">Size</button>
-                        <div class="demo-heading-label demo-cell-class">Category</div>
+                        <div class="demo-fields">
+                            <button class="demo-heading demo-cell-name" onclick="demos.sort.name">Name</button>
+                            <button class="demo-heading demo-cell-mode" onclick="demos.sort.mode">Mode</button>
+                            <button class="demo-heading demo-cell-map" onclick="demos.sort.map">Map</button>
+                            <button class="demo-heading demo-cell-duration" onclick="demos.sort.duration">Duration</button>
+                            <button class="demo-heading demo-cell-date" onclick="demos.sort.date">Date</button>
+                            <button class="demo-heading demo-cell-size" onclick="demos.sort.size">Size</button>
+                            <div class="demo-heading-label demo-cell-class">Category</div>
+                        </div>
                     </div>
                     <div class="demo-rows">
                         <div class="demo-row-repeat" data-for="demo : demos">
                             <div class="demo-grid demo-row" data-class-is-selected="demo.selected">
                                 <span class="demo-cell-check"><button class="demo-check" data-class-is-selected="demo.selected" data-event-click="toggle_demo(demo.id)">{{ demo.selected ? 'X' : '' }}</button></span>
-                                <button class="demo-row-select" data-event-click="select_demo(demo.id)">
+                                <button class="demo-fields demo-row-select" data-event-click="select_demo(demo.id)">
                                     <span class="demo-cell-name"><span class="demo-name"><span class="cb-ico cb-ico-star cb-ico--sm demo-favorite-icon" data-if="demo.favorite"></span>{{ demo.name }}</span><span class="demo-subline">{{ demo.format }} // {{ demo.status }}</span></span>
                                     <span class="demo-cell-mode">{{ demo.mode }}</span><span class="demo-cell-map">{{ demo.map }}</span>
                                     <span class="demo-cell-duration">{{ demo.duration }}</span><span class="demo-cell-date">{{ demo.date }}</span>
@@ -119,8 +121,8 @@
             <div class="demos-page demos-library" data-if="tab_trash">
                 <div class="demo-toolbar"><div class="trash-title"><strong>Trash</strong><span>{{ trash_usage }}</span></div><label class="trash-retention"><span>Retention</span><select data-value="retention_value" onchange="demos.trash.retention"><option value="never">Never</option><option value="7">7 days</option><option value="30">30 days</option><option value="90">90 days</option></select></label><button class="button" onclick="demos.refresh"><span class="cb-ico cb-ico-refresh cb-ico--sm"></span>Refresh</button><button class="button button-destructive" onclick="demos.empty.request"><span class="cb-ico cb-ico-trash cb-ico--sm"></span>Empty Trash</button></div>
                 <div class="demo-table trash-table">
-                    <div class="demo-grid demo-columns"><div class="demo-cell-check"></div><div class="demo-heading-label demo-cell-name">Name</div><div class="demo-heading-label demo-cell-mode">Mode</div><div class="demo-heading-label demo-cell-map">Map</div><div class="demo-heading-label demo-cell-duration">Duration</div><div class="demo-heading-label demo-cell-date">Deleted / Indexed</div><div class="demo-heading-label demo-cell-size">Size</div><div class="demo-heading-label demo-cell-class">Category</div></div>
-                    <div class="demo-rows"><div class="demo-row-repeat" data-for="demo : demos"><div class="demo-grid demo-row" data-class-is-selected="demo.selected"><span class="demo-cell-check"><button class="demo-check" data-class-is-selected="demo.selected" data-event-click="toggle_demo(demo.id)">{{ demo.selected ? 'X' : '' }}</button></span><button class="demo-row-select" data-event-click="select_demo(demo.id)"><span class="demo-cell-name"><span class="demo-name">{{ demo.name }}</span><span class="demo-subline">{{ demo.format }}</span></span><span class="demo-cell-mode">{{ demo.mode }}</span><span class="demo-cell-map">{{ demo.map }}</span><span class="demo-cell-duration">{{ demo.duration }}</span><span class="demo-cell-date">{{ demo.date }}</span><span class="demo-cell-size">{{ demo.size }}</span><span class="demo-cell-class">{{ demo.category }}</span></button></div></div><div class="demo-empty" data-if="visible_count == 0"><div>Trash is empty</div><span>Deleted demos are moved here and remain restorable.</span></div></div>
+                    <div class="demo-grid demo-columns"><div class="demo-cell-check"></div><div class="demo-fields"><div class="demo-heading-label demo-cell-name">Name</div><div class="demo-heading-label demo-cell-mode">Mode</div><div class="demo-heading-label demo-cell-map">Map</div><div class="demo-heading-label demo-cell-duration">Duration</div><div class="demo-heading-label demo-cell-date">Deleted / Indexed</div><div class="demo-heading-label demo-cell-size">Size</div><div class="demo-heading-label demo-cell-class">Category</div></div></div>
+                    <div class="demo-rows"><div class="demo-row-repeat" data-for="demo : demos"><div class="demo-grid demo-row" data-class-is-selected="demo.selected"><span class="demo-cell-check"><button class="demo-check" data-class-is-selected="demo.selected" data-event-click="toggle_demo(demo.id)">{{ demo.selected ? 'X' : '' }}</button></span><button class="demo-fields demo-row-select" data-event-click="select_demo(demo.id)"><span class="demo-cell-name"><span class="demo-name">{{ demo.name }}</span><span class="demo-subline">{{ demo.format }}</span></span><span class="demo-cell-mode">{{ demo.mode }}</span><span class="demo-cell-map">{{ demo.map }}</span><span class="demo-cell-duration">{{ demo.duration }}</span><span class="demo-cell-date">{{ demo.date }}</span><span class="demo-cell-size">{{ demo.size }}</span><span class="demo-cell-class">{{ demo.category }}</span></button></div></div><div class="demo-empty" data-if="visible_count == 0"><div>Trash is empty</div><span>Deleted demos are moved here and remain restorable.</span></div></div>
                 </div>
                 <div class="trash-actions"><div><strong>{{ selected_name }}</strong><span>{{ selected_details }}</span></div><button class="button button-primary" data-class-is-disabled="!has_selection" data-attrif-disabled="!has_selection" onclick="demos.restore"><span class="cb-ico cb-ico-trash-restore cb-ico--sm"></span><span class="trash-action-label">Restore</span></button><button class="button button-destructive" data-class-is-disabled="!has_selection" data-attrif-disabled="!has_selection" onclick="demos.erase.request"><span class="cb-ico cb-ico-trash cb-ico--sm"></span><span class="trash-action-label">Delete Permanently</span></button></div>
             </div>
