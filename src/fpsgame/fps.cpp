@@ -2153,8 +2153,7 @@ namespace game
 
     void loadconfigs()
     {
-        execident("playsong");
-
+        // The menu music bridge starts the configured track when visible.
         execfile("auth.cfg", false);
     }
 }

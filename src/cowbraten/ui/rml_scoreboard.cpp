@@ -4,14 +4,12 @@
 #include "cube_text.h"
 #include "rml_action.h"
 #include "scoreboard_api.h"
-#include "team_perspective.h"
 #include "ui.h"
 
 #include <RmlUi/Core/Context.h>
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/ElementDocument.h>
 
-#include <algorithm>
 #include <cmath>
 #include <cstdio>
 
@@ -193,24 +191,20 @@ namespace cowui
 
         std::vector<scoreboard::Player> players;
         scoreboard::readplayers(players);
-        const bool next_team_mode = std::any_of(players.begin(), players.end(),
-            [](const scoreboard::Player &player)
-            {
-                return !player.spectator &&
-                    (player.group_name == "good" || player.group_name == "evil");
-            });
-        // The bridge marks hudplayer() as local; this also follows the
-        // observed player when spectating, matching the visible game HUD.
-        teamperspective::Team local_team = teamperspective::UNKNOWN;
+        // The bridge emits ranked groups with contiguous zero-based indices.
+        // Split exactly two teams, otherwise keep the full list and its headers.
+        int group_count = 0, local_group = -1, default_left = 0;
         for(const scoreboard::Player &player : players)
         {
-            if(!player.local || player.spectator) continue;
-            local_team = teamperspective::identify(player.group_name.c_str());
-            if(local_team != teamperspective::UNKNOWN) break;
+            if(player.spectator) continue;
+            if(player.group_first) ++group_count;
+            if(player.local) local_group = player.group_index;
+            if(player.group_name == "good") default_left = player.group_index;
         }
-        const bool good_left = teamperspective::good_on_left(local_team);
-        std::vector<Row> next, next_evil, next_good, next_spectators;
-        Rml::String next_evil_title = "EVIL", next_good_title = "GOOD";
+        const bool next_team_mode = group_count == 2;
+        const int left_group = local_group >= 0 ? local_group : default_left;
+        std::vector<Row> next, next_left, next_right, next_spectators;
+        Rml::String next_left_title, next_right_title;
         for(const scoreboard::Player &player : players)
         {
             Row row;
@@ -218,7 +212,7 @@ namespace cowui
             row.group_first = player.group_first;
             row.group_title = player.spectator ? "Spectators" :
                 (player.group_name == "Players" ? Rml::String("Players") :
-                    Rml::CreateString("%s  //  %d", player.group_name.c_str(),
+                    Rml::CreateString("%s  //  %d", plain_cube_text(player.group_name).c_str(),
                         player.group_score));
             row.local = player.local;
             row.spectator = player.spectator;
@@ -245,24 +239,16 @@ namespace cowui
             row.client_num = Rml::CreateString("%d", player.client_num);
             if(player.spectator)
                 next_spectators.push_back(row);
-            else if(next_team_mode && row.good_team)
-            {
-                if(player.group_first) next_good_title = row.group_title;
-                row.group_first = false;
-                next_good.push_back(row);
-            }
-            else if(next_team_mode && row.evil_team)
-            {
-                if(player.group_first) next_evil_title = row.group_title;
-                row.group_first = false;
-                next_evil.push_back(row);
-            }
             else if(next_team_mode)
             {
+                const bool left = player.group_index == left_group;
+                if(player.group_first)
+                {
+                    if(left) next_left_title = row.group_title;
+                    else next_right_title = row.group_title;
+                }
                 row.group_first = false;
-                std::vector<Row> &shorter = next_evil.size() <= next_good.size()
-                    ? next_evil : next_good;
-                shorter.push_back(row);
+                (left ? next_left : next_right).push_back(row);
             }
             else next.push_back(row);
         }
@@ -271,9 +257,6 @@ namespace cowui
             rows.swap(next);
             model.DirtyVariable("rows");
         }
-        // The two RML columns are presentation slots, not fixed team IDs.
-        const std::vector<Row> &next_left = good_left ? next_good : next_evil;
-        const std::vector<Row> &next_right = good_left ? next_evil : next_good;
         if(next_left != left_team_rows)
         {
             left_team_rows = next_left;
@@ -300,10 +283,6 @@ namespace cowui
             team_mode = next_team_mode;
             model.DirtyVariable("team_mode");
         }
-        const Rml::String &next_left_title = good_left
-            ? next_good_title : next_evil_title;
-        const Rml::String &next_right_title = good_left
-            ? next_evil_title : next_good_title;
         if(left_team_title != next_left_title)
         {
             left_team_title = next_left_title;

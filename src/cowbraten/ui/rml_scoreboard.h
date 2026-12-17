@@ -46,7 +46,7 @@ namespace cowui
         Rml::DataModelHandle model;
         std::vector<Row> rows, left_team_rows, right_team_rows, spectator_rows;
         Rml::String server_name, match_line, time_text;
-        Rml::String left_team_title = "GOOD", right_team_title = "EVIL";
+        Rml::String left_team_title, right_team_title;
         bool team_mode = false, has_spectators = false;
         bool requested = false, document_visible = false, load_attempted = false;
         bool show_flags = false, show_frags = true, show_vs = true, show_deaths = false;
