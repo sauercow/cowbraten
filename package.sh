@@ -27,17 +27,21 @@ function pack() {
     local version
     version=$(release_version) || exit
 
+    local assets=("data/cowbraten" "packages/cowbraten/music/menu.ogg")
     local files=(
         "bin_unix"
         "cowbraten.sh"
-        "data/cowbraten"
+        "${assets[@]}"
     )
     case "$platform" in
         windows)
             mkdir -p dist
             rm -f dist/cowbraten_setup_"$version".exe
-            makensis -DVERSION="$version" src/windows/cowbraten.nsi
-            mv cowbraten_setup_* dist/
+            makensis -DVERSION="$version" src/windows/cowbraten.nsi || exit
+            mv "cowbraten_setup_${version}.exe" dist/ || exit
+            local archive="dist/cowbraten_windows_${version}.zip"
+            rm -f "$archive"
+            zip -r "$archive" bin64/cowbraten_x86_64_{client,server}.exe cowbraten.bat "${assets[@]}"
             ;;
         linux)
             mkdir -p dist

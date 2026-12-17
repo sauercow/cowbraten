@@ -1,4 +1,5 @@
 #include "ui.h"
+#include "admin_api.h"
 #include "rml_action.h"
 #include "rml_chat.h"
 #include "rml_console.h"
@@ -1740,6 +1741,9 @@ namespace cowui
             }
             applyinterfacepreferences(screen->document);
         }
+
+        if(auto *label = screen->document->GetElementById("app-version"))
+            label->SetInnerRML(Rml::String("Cowbraten ") + admin::clientversion());
 
         const bool opening = active_screen == nullptr;
         const bool overlaying = id == ScreenId::LegacyGui && active_screen;

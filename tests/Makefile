@@ -2,7 +2,7 @@ CXX ?= clang++
 CXXFLAGS ?= -std=c++17 -O2 -Wall -Wextra
 
 .PHONY: all run clean rmlui
-all: character_compatibility_tests demo_library_tests demo_visualization_tests server_browser_ui_tests settings_ui_tests profile_ui_tests app_shell_tests game_menu_ui_tests game_setup_ui_tests system_ui_tests scoreboard_ui_tests hud_layout_tests utilities_ui_tests editor_ui_tests chat_ui_tests console_ui_tests console_text_tests legacy_route_tests loading_ui_tests test_frag_feedback_weapon_icons test_match_score_logic friends_ui_tests ui_update_tests
+all: character_compatibility_tests demo_library_tests demo_visualization_tests server_browser_ui_tests settings_ui_tests profile_ui_tests app_shell_tests game_menu_ui_tests game_setup_ui_tests system_ui_tests scoreboard_ui_tests hud_layout_tests utilities_ui_tests editor_ui_tests chat_ui_tests console_ui_tests console_text_tests legacy_route_tests loading_ui_tests test_frag_feedback_weapon_icons test_match_score_logic test_frag_feedback_logic test_team_perspective friends_ui_tests ui_update_tests
 
 RMLUI_BUILD ?= ../build/rmlui-x86_64-linux-Release
 
@@ -89,6 +89,12 @@ test_frag_feedback_weapon_icons: test_frag_feedback_weapon_icons.cpp ../src/cowb
 test_match_score_logic: test_match_score_logic.cpp ../src/cowbraten/ui/match_score_logic.h
 	$(CXX) $(CXXFLAGS) -o $@ test_match_score_logic.cpp
 
+test_frag_feedback_logic: test_frag_feedback_logic.cpp ../src/cowbraten/ui/frag_feedback_logic.h ../src/cowbraten/ui/frag_feedback_snapshot.h
+	$(CXX) $(CXXFLAGS) -o $@ $<
+
+test_team_perspective: test_team_perspective.cpp ../src/cowbraten/ui/team_perspective.h
+	$(CXX) $(CXXFLAGS) -o $@ $<
+
 run: all
 	./character_compatibility_tests
 	./demo_library_tests
@@ -111,10 +117,12 @@ run: all
 	./loading_ui_tests
 	./test_frag_feedback_weapon_icons
 	./test_match_score_logic
+	./test_frag_feedback_logic
+	./test_team_perspective
 	./friends_ui_tests
 	./ui_update_tests
 	python3 performance_analysis_tests.py
 	python3 session_monitor_tests.py
 
 clean:
-	$(RM) character_compatibility_tests demo_library_tests demo_visualization_tests server_browser_ui_tests settings_ui_tests profile_ui_tests app_shell_tests game_menu_ui_tests game_setup_ui_tests system_ui_tests scoreboard_ui_tests hud_layout_tests utilities_ui_tests editor_ui_tests chat_ui_tests console_ui_tests console_text_tests legacy_route_tests loading_ui_tests test_frag_feedback_weapon_icons test_match_score_logic friends_ui_tests ui_update_tests
+	$(RM) character_compatibility_tests demo_library_tests demo_visualization_tests server_browser_ui_tests settings_ui_tests profile_ui_tests app_shell_tests game_menu_ui_tests game_setup_ui_tests system_ui_tests scoreboard_ui_tests hud_layout_tests utilities_ui_tests editor_ui_tests chat_ui_tests console_ui_tests console_text_tests legacy_route_tests loading_ui_tests test_frag_feedback_weapon_icons test_match_score_logic test_frag_feedback_logic test_team_perspective friends_ui_tests ui_update_tests

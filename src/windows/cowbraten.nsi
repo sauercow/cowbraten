@@ -38,6 +38,9 @@ Section "cowbraten (required)"
   SetOutPath $INSTDIR\data
   File /r "..\..\data\cowbraten"
 
+  SetOutPath "$INSTDIR\packages\cowbraten\music"
+  File "..\..\packages\cowbraten\music\menu.ogg"
+
   WriteRegStr HKLM SOFTWARE\cowbraten "Install_Dir" "$INSTDIR"
 
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\cowbraten" "DisplayName" "cowbraten"
@@ -70,6 +73,9 @@ Section "Uninstall"
   Delete "$INSTDIR\cowbraten.bat"
   Delete "$INSTDIR\bin64\cowbraten_x86_64_client.exe"
   RMDir /r "$INSTDIR\data\cowbraten"
+  Delete "$INSTDIR\packages\cowbraten\music\menu.ogg"
+  RMDir "$INSTDIR\packages\cowbraten\music"
+  RMDir "$INSTDIR\packages\cowbraten"
   Delete "$INSTDIR\uninstall_cowbraten.exe"
 
 SectionEnd

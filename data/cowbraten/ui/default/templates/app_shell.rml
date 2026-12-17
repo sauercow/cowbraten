@@ -78,7 +78,7 @@
         </div>
 
         <div class="app-footer">
-            <div>Cowbraten</div>
+            <div id="app-version">Cowbraten</div>
             <div>Escape returns to the previous menu</div>
             <div class="app-footer-status"><span></span> Interface active</div>
         </div>

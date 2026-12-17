@@ -1,5 +1,12 @@
 # Changelog
 
+## cowbraten 1.1.0-rc.4 — 2026-12-16
+
+- Include the menu soundtrack in the Windows and Linux packages and add a Windows ZIP with client and server binaries.
+- Manage friends in the native interface and optionally restrict visibility-aware player highlights to CTF modes.
+- Customize the VS score display and show flag events in the frag feed with colors relative to the player being watched. Fix flickering player names in the feed.
+- Honor absolute demo directories, play partial recordings, and align columns in the demo library.
+
 ## cowbraten 1.1.0-rc.3 — 2026-11-20
 
 The third RmlUi release candidate completes the ordinary legacy-interface migration. Legacy menu declarations are no longer loaded by default, while an explicit compatibility switch and the original files remain available for third-party content and recovery.
