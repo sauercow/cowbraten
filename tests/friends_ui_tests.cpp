@@ -14,7 +14,8 @@
 // Exercise the production document, bindings and click handlers offline.
 namespace
 {
-    bool joined = false, enabled = true;
+    bool joined = false, enabled = true, master = false;
+    std::string moderation_action;
     social::Preference player = {"Touche'", social::Friend, 0};
 }
 
@@ -28,15 +29,20 @@ namespace cowui
     }
     namespace admin
     {
-        bool readstate(State &state) { state.connected = true; return true; }
+        bool readstate(State &state)
+        {
+            state.connected = state.team_mode = true;
+            state.local_master = master;
+            return true;
+        }
         const char *clientversion() { return "test"; }
         void readclients(std::vector<Client> &clients) { clients.push_back({7, player.name, "good", "test"}); }
         bool setlocalmaster(bool) { return false; }
         bool setmastermode(int) { return false; }
-        bool kick(int) { return false; }
-        bool togglespectator(int) { return false; }
-        bool switchteam(int) { return false; }
-        bool togglemaster(int) { return false; }
+        bool kick(int cn) { assert(cn == 7); moderation_action = "kick"; return true; }
+        bool togglespectator(int cn) { assert(cn == 7); moderation_action = "togglespectator"; return true; }
+        bool switchteam(int cn) { assert(cn == 7); moderation_action = "switchteam"; return true; }
+        bool togglemaster(int cn) { assert(cn == 7); moderation_action = "togglemaster"; return true; }
     }
     namespace sauerservers
     {
@@ -150,6 +156,20 @@ int main()
     assert(player.marks == (social::Friend | social::Highlight));
     click(".admin-client-actions .admin-client-actions button:nth-child(2)");
     assert(player.marks == social::Friend);
+    click(".admin-more");
+    master = true;
+    system.activate(0);
+    context->Update();
+    click(".admin-spectate");
+    assert(moderation_action == "togglespectator");
+    click(".admin-team");
+    assert(moderation_action == "switchteam");
+    click(".admin-privilege");
+    assert(moderation_action == "togglemaster");
+    click(".admin-danger");
+    assert(moderation_action == "kick");
+    assert(doc->QuerySelector(".admin-status")->GetInnerRML() == "Kick request sent.");
+    std::cout << "PASS  Moderation buttons target the selected player and display feedback\n";
     doc->Close();
     context->Update();
     system.shutdown(context);
