@@ -10,10 +10,17 @@ static void lockversion(const char *name)
     if(!(id->flags&IDF_READONLY)) id->flags += IDF_READONLY;
 }
 
+// The startup menu can open before configuration migration.
+const char *getcowbratenversion()
+{
+    const char *cowversion = "1.1.0-rc.4";
+    return cowversion;
+}
+
 void migratecowbraten()
 {
     const char *version = "9.0.0"; // upstream p1xbraten compatibility version
-    const char *cowversion = "1.1.0-rc.4";
+    const char *cowversion = getcowbratenversion();
     if(naturalsort(p1xbratenversion, version) == -1)
     {
         // we're newer, run migrations

@@ -3,7 +3,7 @@
 #include "sauer_admin_bridge.h"
 
 namespace game { const char *getclientp1xbratenversion(int client_num); }
-extern char *cowbratenversion;
+extern const char *getcowbratenversion();
 
 namespace cowui
 {
@@ -22,7 +22,7 @@ namespace cowui
 
         const char *clientversion()
         {
-            return cowbratenversion ? cowbratenversion : "";
+            return getcowbratenversion();
         }
 
         void visitclients(ClientVisitor visitor, void *data)
