@@ -3,6 +3,7 @@
 #include "../cowbraten/match_duels.h"
 #include "weaponstats.h"
 #include "sauer_scoreboard_bridge.h"
+#include "../friends.h"
 
 namespace game
 {
@@ -19,6 +20,103 @@ namespace cowui
 {
     namespace sauerscoreboard
     {
+        void show(bool visible) { game::showscores(visible); }
+
+        bool targetinfo(int cn, Target &target)
+        {
+            fpsent *d = game::getclient(cn);
+            if(!game::connected || !d || !d->name[0]) return false;
+            target.cn = cn;
+            target.self = d == game::player1;
+            copystring(target.team, d->team);
+            target.serial = d->clientserial;
+            copystring(target.name, d->name);
+            target.spectator = d->state == CS_SPECTATOR;
+            target.master = d->privilege != PRIV_NONE;
+            target.ignored = game::isignored(cn);
+            target.can_follow = game::player1->state == CS_SPECTATOR && !target.spectator;
+            target.can_manage = !target.self && !game::demoplayback && game::player1->privilege != PRIV_NONE;
+            target.teams = m_check(game::gamemode, M_TEAM) != 0;
+            target.human = d->aitype == AI_NONE && !game::demoplayback;
+            target.marks = social::clientmarks(cn);
+            return true;
+        }
+
+        bool current(const Target &target)
+        {
+            fpsent *d = game::getclient(target.cn);
+            return game::connected && d && target.self == (d == game::player1) &&
+                d->clientserial == target.serial && !strcmp(d->name, target.name);
+        }
+
+        static void setmark(int cn, int mark, bool enabled)
+        {
+            fpsent *d = game::getclient(cn);
+            if(!d || d == game::player1 || d->aitype != AI_NONE || game::demoplayback)
+                return;
+            if(bool(social::clientmarks(cn) & mark) == enabled) return;
+            if(!social::toggleclient(cn, d->name, mark))
+                conoutf(CON_ERROR, "Cannot change preferences for an ambiguous or invalid name.");
+        }
+
+        ICOMMAND(addfriend, "i", (int *cn), setmark(*cn, social::Friend, true));
+        ICOMMAND(removefriend, "i", (int *cn), setmark(*cn, social::Friend, false));
+        ICOMMAND(highlight, "i", (int *cn), setmark(*cn, social::Highlight, true));
+        ICOMMAND(unhighlight, "i", (int *cn), setmark(*cn, social::Highlight, false));
+
+        ICOMMAND(temphighlight, "i", (int *cn), setmark(*cn, social::TemporaryHighlight, true));
+        ICOMMAND(untemphighlight, "i", (int *cn), setmark(*cn, social::TemporaryHighlight, false));
+
+        bool submit(const Draft &draft, const char *line)
+        {
+            const int cn = draft.target.cn;
+            if(!current(draft.target))
+            {
+                conoutf(CON_ERROR, "Player changed or disconnected. Command cancelled.");
+                return true;
+            }
+
+            // Only the argument is editable. Never evaluate a message or reason as CubeScript.
+            const size_t len = strlen(draft.prefix);
+            if(!len || strncmp(line, draft.prefix, len) ||
+               (draft.prefix[len-1] != ' ' && line[len]))
+            {
+                conoutf(CON_ERROR, "Player command changed. Press Esc to cancel.");
+                return false;
+            }
+            const char *arg = line + len;
+            while(iscubespace(*arg)) ++arg;
+            if((!strncmp(line, "/#pm ", 5) || !strncmp(line, "/setteam ", 9)) && !*arg)
+            {
+                conoutf(CON_ERROR, "Enter a message or team first.");
+                return false;
+            }
+            if((!strncmp(line, "/spectator ", 11) || !strncmp(line, "/setmaster ", 11) ||
+                !strncmp(line, "/kick ", 6) || !strncmp(line, "/setteam ", 9)) &&
+               (game::player1->privilege == PRIV_NONE || game::demoplayback))
+            {
+                conoutf(CON_ERROR, "Master privileges are required.");
+                return true;
+            }
+            if(line[1] == '#')
+            {
+                // N_SERVCMD takes the command without the chat prefix. Never leak PMs to N_TEXT.
+                game::addmsg(N_SERVCMD, "rs", line + 2);
+            }
+            else if(!strncmp(line, "/kick ", 6)) game::addmsg(N_KICK, "ris", cn, arg);
+            else if(!strncmp(line, "/setteam ", 9))
+            {
+                if(strlen(arg) > MAXTEAMLEN)
+                {
+                    conoutf(CON_ERROR, "Team names are limited to %d characters.", MAXTEAMLEN);
+                    return false;
+                }
+                else game::addmsg(N_SETTEAM, "ris", cn, arg);
+            }
+            else execute(draft.prefix + 1);
+            return true;
+        }
+
         bool readstate(State &result)
         {
             result.server_name = game::servdesc[0] ? game::servdesc : "Local match";

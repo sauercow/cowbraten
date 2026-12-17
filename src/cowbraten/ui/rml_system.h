@@ -27,7 +27,7 @@ namespace cowui
         {
             int client_num = -1;
             Rml::String name, team, role, version;
-            bool saved = false, marked = false;
+            bool saved = false, marked = false, temporary = false, ignored = false;
             bool spectator = false, master = false, local = false;
 
             bool operator==(const ClientRow &other) const
@@ -35,8 +35,8 @@ namespace cowui
                 return client_num == other.client_num && name == other.name &&
                     team == other.team && role == other.role && version == other.version &&
                     spectator == other.spectator && master == other.master &&
-                    saved == other.saved && marked == other.marked &&
-                    local == other.local;
+                    saved == other.saved && marked == other.marked && temporary == other.temporary &&
+                    ignored == other.ignored && local == other.local;
             }
         };
 

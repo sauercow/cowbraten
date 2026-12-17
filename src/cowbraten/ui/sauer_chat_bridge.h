@@ -9,7 +9,8 @@ namespace cowui
         {
             None,
             Public,
-            Team
+            Team,
+            PlayerCommand
         };
 
         InputMode inputmode();

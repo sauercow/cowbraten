@@ -65,6 +65,7 @@ namespace social
         player.marks ^= flag;
         return true;
     }
+    bool ignored(int cn) { return cn == 7; }
     int clientmarks(int cn) { return cn == 7 ? player.marks : 0; }
     bool toggleclient(int cn, const char *name, int flag) { return cn == 7 && toggle(name, flag); }
     bool rename(const char *name, const char *replacement)
@@ -149,12 +150,16 @@ int main()
     doc->Show();
     context->Update();
     auto *client = doc->QuerySelector(".admin-client");
-    assert(client);
+    assert(client && client->QuerySelector(".admin-client-name .cb-ico-volume-x")->IsVisible(true));
     client->DispatchEvent("mousedown", {{"button", Rml::Variant(1)}});
     context->Update();
     click(".admin-client-actions .admin-client-actions button:first-child");
     assert(player.marks == (social::Friend | social::Highlight));
     click(".admin-client-actions .admin-client-actions button:nth-child(2)");
+    assert(player.marks == social::Friend);
+    click(".admin-client-actions .admin-client-actions button:nth-child(3)");
+    assert(player.marks == (social::Friend | social::TemporaryHighlight));
+    click(".admin-client-actions .admin-client-actions button:nth-child(3)");
     assert(player.marks == social::Friend);
     click(".admin-more");
     master = true;

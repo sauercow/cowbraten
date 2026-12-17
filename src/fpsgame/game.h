@@ -569,6 +569,8 @@ struct fpsent : dynent, fpsstate
 {
     int weight;                         // affects the effectiveness of hitpush
     int clientnum, privilege, lastupdate, plag, ping;
+    bool temporaryhighlight = false; // Lives only as long as this player connection.
+    unsigned clientserial = 0; // Distinguish successive occupants of a client number.
     int lifesequence;                   // sequence id for each respawn, used in damage test
     int respawned, suicided;
     int lastpain;

@@ -16,6 +16,7 @@ namespace cowui
             {
                 case 1: return InputMode::Public;
                 case 2: return InputMode::Team;
+                case 3: return InputMode::PlayerCommand;
                 default: return InputMode::None;
             }
         }

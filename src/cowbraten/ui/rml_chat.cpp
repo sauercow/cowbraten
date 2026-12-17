@@ -231,7 +231,9 @@ namespace cowui
 #define SYNC(variable, value) do { const auto next = (value); if(variable != next) { variable = next; model.DirtyVariable(#variable); } } while(0)
         SYNC(input_active, active);
         SYNC(input_team, team);
-        SYNC(input_label, Rml::String(team ? "TEAM" : "ALL"));
+        const bool draft = mode == sauerchat::InputMode::PlayerCommand;
+        SYNC(input_label, Rml::String(draft ? (!std::strncmp(text, "/#pm ", 5) ? "PM" : "CMD")
+            : (team ? "TEAM" : "ALL")));
         SYNC(input_before, Rml::String(sauertext::utf8(text, position)));
         SYNC(input_after, Rml::String(sauertext::utf8(
             text + position,

@@ -6,7 +6,7 @@
     <link type="text/rcss" href="../styles/scoreboard.rcss" />
 </head>
 <body data-model="live_scoreboard">
-    <div class="scoreboard-overlay">
+    <div class="scoreboard-overlay" data-class-is-pinned="pinned" data-class-can-select="pinned &amp;&amp; !composing &amp;&amp; !popup">
         <div class="scoreboard-panel">
             <div class="scoreboard-header">
                 <div class="scoreboard-identity">
@@ -41,14 +41,14 @@
                     <div class="scoreboard-group" data-if="player.group_first"
                         data-class-is-good-team="player.good_team"
                         data-class-is-evil-team="player.evil_team">{{ player.group_title }}</div>
-                    <div class="scoreboard-row scoreboard-player"
+                    <div data-attr-cn="player.client_num" data-class-is-selected="selected_cn == player.client_num" class="scoreboard-row scoreboard-player"
                         data-class-is-local="player.local"
                         data-class-is-spectator="player.spectator"
                         data-class-is-dead="player.dead"
                         data-class-is-good-team="player.good_team"
                         data-class-is-evil-team="player.evil_team">
                         <span class="score-name">
-                            <i class="score-player-icon cb-ico cb-ico-user-round cb-ico--lg"></i>
+                            <i data-class-cb-ico-user-round="!player.ignored" data-class-cb-ico-volume-x="player.ignored" class="score-player-icon cb-ico cb-ico--lg"></i>
                             <i class="score-local-dot" data-if="player.local"></i>
                             <i class="score-star cb-ico cb-ico-star cb-ico--sm" data-if="player.starred"></i><strong>{{ player.name }}</strong>
                             <small data-if="player.role != ''">{{ player.role }}</small>
@@ -87,9 +87,9 @@
                             <span class="score-stat score-column score-cn" data-if="show_client_num"><i class="cb-ico cb-ico-network cb-ico--sm"></i><b>CN</b></span>
                         </div>
                         <div class="scoreboard-repeat" data-for="player : left_team_rows">
-                            <div class="scoreboard-row scoreboard-player is-own-team"
+                            <div data-attr-cn="player.client_num" data-class-is-selected="selected_cn == player.client_num" class="scoreboard-row scoreboard-player is-own-team"
                                 data-class-is-local="player.local" data-class-is-dead="player.dead">
-                                <span class="score-name"><i class="score-player-icon cb-ico cb-ico-user-round cb-ico--lg"></i><i class="score-local-dot" data-if="player.local"></i><i class="score-star cb-ico cb-ico-star cb-ico--sm" data-if="player.starred"></i><strong>{{ player.name }}</strong><small data-if="player.role != ''">{{ player.role }}</small></span>
+                                <span class="score-name"><i data-class-cb-ico-user-round="!player.ignored" data-class-cb-ico-volume-x="player.ignored" class="score-player-icon cb-ico cb-ico--lg"></i><i class="score-local-dot" data-if="player.local"></i><i class="score-star cb-ico cb-ico-star cb-ico--sm" data-if="player.starred"></i><strong>{{ player.name }}</strong><small data-if="player.role != ''">{{ player.role }}</small></span>
                                 <span class="score-stat" data-if="show_flags">{{ player.flags }}</span>
                                 <span class="score-stat score-frags" data-if="show_frags">{{ player.frags }}</span>
                                 <span class="score-stat score-vs" data-if="show_vs">{{ player.vs }}</span>
@@ -124,9 +124,9 @@
                             <span class="score-stat score-column score-cn" data-if="show_client_num"><i class="cb-ico cb-ico-network cb-ico--sm"></i><b>CN</b></span>
                         </div>
                         <div class="scoreboard-repeat" data-for="player : right_team_rows">
-                            <div class="scoreboard-row scoreboard-player is-opponent-team"
+                            <div data-attr-cn="player.client_num" data-class-is-selected="selected_cn == player.client_num" class="scoreboard-row scoreboard-player is-opponent-team"
                                 data-class-is-local="player.local" data-class-is-dead="player.dead">
-                                <span class="score-name"><i class="score-player-icon cb-ico cb-ico-user-round cb-ico--lg"></i><i class="score-local-dot" data-if="player.local"></i><i class="score-star cb-ico cb-ico-star cb-ico--sm" data-if="player.starred"></i><strong>{{ player.name }}</strong><small data-if="player.role != ''">{{ player.role }}</small></span>
+                                <span class="score-name"><i data-class-cb-ico-user-round="!player.ignored" data-class-cb-ico-volume-x="player.ignored" class="score-player-icon cb-ico cb-ico--lg"></i><i class="score-local-dot" data-if="player.local"></i><i class="score-star cb-ico cb-ico-star cb-ico--sm" data-if="player.starred"></i><strong>{{ player.name }}</strong><small data-if="player.role != ''">{{ player.role }}</small></span>
                                 <span class="score-stat" data-if="show_flags">{{ player.flags }}</span>
                                 <span class="score-stat score-frags" data-if="show_frags">{{ player.frags }}</span>
                                 <span class="score-stat score-vs" data-if="show_vs">{{ player.vs }}</span>
@@ -147,8 +147,8 @@
                 <div class="scoreboard-spectators" data-if="has_spectators">
                     <div class="scoreboard-group">Spectators</div>
                     <div class="scoreboard-spectator-grid">
-                        <div class="scoreboard-spectator" data-for="player : spectator_rows">
-                            <i class="score-player-icon cb-ico cb-ico-user-round cb-ico--md"></i>
+                        <div class="scoreboard-spectator" data-attr-cn="player.client_num" data-class-is-selected="selected_cn == player.client_num" data-for="player : spectator_rows">
+                            <i data-class-cb-ico-user-round="!player.ignored" data-class-cb-ico-volume-x="player.ignored" class="score-player-icon cb-ico cb-ico--md"></i>
                             <i class="score-star cb-ico cb-ico-star cb-ico--sm" data-if="player.starred"></i><strong>{{ player.name }}</strong>
                             <small>{{ player.client_num }}</small>
                         </div>
@@ -157,13 +157,28 @@
             </div>
 
             <div class="scoreboard-footer">
-                <span class="scoreboard-footer-hints">
-                    <span class="scoreboard-footer-hint"><b>TAB</b><strong>Hold scoreboard key</strong></span>
+                <span class="scoreboard-footer-hints" data-if="pinned">
+                    <span class="scoreboard-footer-hint score-pinned"><i class="cb-ico cb-ico-map-pin cb-ico--sm"></i><strong>Pinned</strong></span>
+                    <span class="scoreboard-footer-hint"><strong data-if="!composing">Click to select · Right-click for actions</strong><strong data-if="composing">Enter to confirm · Esc to cancel</strong></span>
+                </span>
+                <span class="scoreboard-footer-hints" data-if="!pinned">
+                    <span class="scoreboard-footer-hint"><b>TAB</b><strong>Hold to view · Double-tap to pin</strong></span>
                     <span class="scoreboard-footer-hint"><b>WHEEL</b><strong>Scroll players</strong></span>
                 </span>
-                <span class="scoreboard-footer-hint"><i class="cb-ico cb-ico-arrow-left cb-ico--md"></i><strong>Release to return</strong></span>
+                <span class="scoreboard-footer-hint" data-if="pinned"><b>{{ composing ? 'TAB' : 'TAB / ESC' }}</b><strong>Close</strong></span>
+                <span class="scoreboard-footer-hint" data-if="!pinned"><i class="cb-ico cb-ico-arrow-left cb-ico--md"></i><strong>Release to return</strong></span>
             </div>
         </div>
+    </div>
+    <div class="score-actions" id="score-actions" data-if="popup">
+        <div class="score-action-title">{{ target_title }}</div>
+        <div class="score-action-detail">{{ target_detail }}</div>
+        <div data-for="item : choices">
+            <button class="score-action" data-attr-choice="item.index" data-class-is-danger="item.danger">
+                <i data-attr-class="item.icon"></i><span>{{ item.label }}</span>
+            </button>
+        </div>
+        <div class="score-action-note">Edit command · Enter to confirm</div>
     </div>
 </body>
 </rml>

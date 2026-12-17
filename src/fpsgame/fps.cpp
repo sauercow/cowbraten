@@ -855,7 +855,9 @@ namespace game
         if(!clients[cn])
         {
             fpsent *d = new fpsent;
+            static unsigned nextserial = 0;
             d->clientnum = cn;
+            d->clientserial = ++nextserial;
             clients[cn] = d;
             players.add(d);
         }

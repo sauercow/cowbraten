@@ -1051,6 +1051,7 @@ namespace game
 
     void gameconnect(bool _remote)
     {
+        ++player1->clientserial;
         remote = _remote;
         if(editmode) toggleedit();
     }

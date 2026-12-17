@@ -115,9 +115,9 @@ int main()
         "unchanged and empty HUD snapshots do not invalidate layout every frame");
     check(ui.find("SDL_GetPerformanceFrequency() / 120") !=
               std::string::npos &&
-          ui.find("if(!active_screen && !player_input)") !=
+          ui.find("if(!active_screen && !player_input && !scoreboard_model.pinned())") !=
               std::string::npos,
-        "passive overlay reconciliation is capped while interactive menus stay uncapped");
+        "passive overlay reconciliation is capped while menus and the pinned scoreboard stay uncapped");
 
     std::cout << "\n" << passed << " passed, " << failed << " failed\n";
     return failed ? 1 : 0;

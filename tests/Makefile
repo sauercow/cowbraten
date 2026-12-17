@@ -2,7 +2,7 @@ CXX ?= clang++
 CXXFLAGS ?= -std=c++17 -O2 -Wall -Wextra
 
 .PHONY: all run clean rmlui
-all: character_compatibility_tests demo_library_tests demo_visualization_tests server_browser_ui_tests settings_ui_tests profile_ui_tests app_shell_tests game_menu_ui_tests game_setup_ui_tests system_ui_tests scoreboard_ui_tests hud_layout_tests utilities_ui_tests editor_ui_tests chat_ui_tests console_ui_tests console_text_tests legacy_route_tests loading_ui_tests test_frag_feedback_weapon_icons test_match_score_logic test_frag_feedback_logic test_team_perspective friends_ui_tests ui_update_tests
+all: character_compatibility_tests demo_library_tests demo_visualization_tests server_browser_ui_tests settings_ui_tests profile_ui_tests app_shell_tests game_menu_ui_tests game_setup_ui_tests system_ui_tests scoreboard_ui_tests scoreboard_interaction_tests hud_layout_tests utilities_ui_tests editor_ui_tests chat_ui_tests console_ui_tests console_text_tests legacy_route_tests loading_ui_tests test_frag_feedback_weapon_icons test_match_score_logic test_frag_feedback_logic test_team_perspective friends_ui_tests ui_update_tests
 
 RMLUI_BUILD ?= ../build/rmlui-x86_64-linux-Release
 
@@ -12,6 +12,10 @@ rmlui:
 FRIENDS_UI_SOURCES = ../src/cowbraten/ui/rml_friends.cpp ../src/cowbraten/ui/rml_system.cpp ../src/cowbraten/ui/rml_action.cpp
 friends_ui_tests: friends_ui_tests.cpp null_renderer.h $(FRIENDS_UI_SOURCES) ../src/cowbraten/ui/rml_friends.h ../src/cowbraten/ui/rml_system.h ../src/cowbraten/friends.h $(RMLUI_BUILD)/librmlui.a
 	$(CXX) $(CXXFLAGS) -DRMLUI_STATIC_LIB -I../src/third_party/RmlUi/Include $$(sdl2-config --cflags) -o $@ $< $(FRIENDS_UI_SOURCES) $(RMLUI_BUILD)/librmlui.a $$(pkg-config --libs freetype2) $$(sdl2-config --libs)
+
+SCOREBOARD_UI_SOURCES = ../src/cowbraten/ui/rml_scoreboard.cpp ../src/cowbraten/ui/rml_action.cpp
+scoreboard_interaction_tests: scoreboard_interaction_tests.cpp null_renderer.h $(SCOREBOARD_UI_SOURCES) ../src/cowbraten/ui/rml_scoreboard.h ../src/cowbraten/ui/sauer_scoreboard_bridge.h $(RMLUI_BUILD)/librmlui.a
+	$(CXX) $(CXXFLAGS) -DRMLUI_STATIC_LIB -I../src/third_party/RmlUi/Include -o $@ $< $(SCOREBOARD_UI_SOURCES) $(RMLUI_BUILD)/librmlui.a $$(pkg-config --libs freetype2)
 
 ui_update_tests: ui_update_tests.cpp null_renderer.h ../src/cowbraten/ui/rml_frag_feedback.h ../src/cowbraten/ui/flag_feedback.h $(RMLUI_BUILD)/librmlui.a
 	$(CXX) $(CXXFLAGS) -DRMLUI_STATIC_LIB -I../src/third_party/RmlUi/Include -o $@ $< $(RMLUI_BUILD)/librmlui.a $$(pkg-config --libs freetype2)
@@ -107,6 +111,7 @@ run: all
 	./game_setup_ui_tests
 	./system_ui_tests
 	./scoreboard_ui_tests
+	./scoreboard_interaction_tests
 	./hud_layout_tests
 	./utilities_ui_tests
 	./editor_ui_tests
@@ -125,4 +130,4 @@ run: all
 	python3 session_monitor_tests.py
 
 clean:
-	$(RM) character_compatibility_tests demo_library_tests demo_visualization_tests server_browser_ui_tests settings_ui_tests profile_ui_tests app_shell_tests game_menu_ui_tests game_setup_ui_tests system_ui_tests scoreboard_ui_tests hud_layout_tests utilities_ui_tests editor_ui_tests chat_ui_tests console_ui_tests console_text_tests legacy_route_tests loading_ui_tests test_frag_feedback_weapon_icons test_match_score_logic test_frag_feedback_logic test_team_perspective friends_ui_tests ui_update_tests
+	$(RM) character_compatibility_tests demo_library_tests demo_visualization_tests server_browser_ui_tests settings_ui_tests profile_ui_tests app_shell_tests game_menu_ui_tests game_setup_ui_tests system_ui_tests scoreboard_ui_tests scoreboard_interaction_tests hud_layout_tests utilities_ui_tests editor_ui_tests chat_ui_tests console_ui_tests console_text_tests legacy_route_tests loading_ui_tests test_frag_feedback_weapon_icons test_match_score_logic test_frag_feedback_logic test_team_perspective friends_ui_tests ui_update_tests

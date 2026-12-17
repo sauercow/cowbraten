@@ -22,7 +22,9 @@ namespace cowui
         if(auto row = constructor.RegisterStruct<ClientRow>())
             valid = row.RegisterMember("client_num", &ClientRow::client_num) &&
                 row.RegisterMember("saved", &ClientRow::saved) &&
+                row.RegisterMember("ignored", &ClientRow::ignored) &&
                 row.RegisterMember("marked", &ClientRow::marked) &&
+                row.RegisterMember("temporary", &ClientRow::temporary) &&
                 row.RegisterMember("name", &ClientRow::name) &&
                 row.RegisterMember("team", &ClientRow::team) &&
                 row.RegisterMember("role", &ClientRow::role) &&
@@ -118,8 +120,10 @@ namespace cowui
             ClientRow row;
             row.client_num = client.client_num;
             int marks = social::clientmarks(client.client_num);
+            row.ignored = social::ignored(client.client_num);
             row.saved = marks & social::Friend;
             row.marked = marks & social::Highlight;
+            row.temporary = marks & social::TemporaryHighlight;
             row.name = plain_cube_text(client.name);
             row.team = client.team.empty()
                 ? Rml::String("No team")

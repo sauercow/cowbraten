@@ -1238,6 +1238,54 @@ namespace cowui
         if(!initialized || !context)
             return false;
 
+        if(scoreboard_model.pinned())
+        {
+            // The console handles text, editing keys and Enter/Esc on release.
+            // Keep mouse ownership and the TAB shortcut with the scoreboard.
+            if(sauerinput::commandlineactive() &&
+               (event.type == SDL_TEXTINPUT ||
+                ((event.type == SDL_KEYDOWN || event.type == SDL_KEYUP) &&
+                 event.key.keysym.sym != SDLK_TAB)))
+                return false;
+            switch(event.type)
+            {
+                case SDL_KEYDOWN:
+                {
+                    if(event.key.repeat) return true;
+                    const int scan = event.key.keysym.scancode;
+                    if(scan > 0 && scan < SDL_NUM_SCANCODES)
+                    {
+                        captured_keys[scan] = true;
+                        ++captured_key_count;
+                    }
+                    if(event.key.keysym.sym == SDLK_ESCAPE || event.key.keysym.sym == SDLK_TAB)
+                        scoreboard_model.close();
+                    return true;
+                }
+                case SDL_KEYUP: case SDL_TEXTINPUT: return true;
+                case SDL_MOUSEMOTION:
+                case SDL_MOUSEBUTTONDOWN:
+                case SDL_MOUSEBUTTONUP:
+                {
+                    const bool motion = event.type == SDL_MOUSEMOTION;
+                    const int x = contextcoordinate(motion ? event.motion.x : event.button.x,
+                        ui_dimensions.window_width, ui_dimensions.context_width);
+                    const int y = contextcoordinate(motion ? event.motion.y : event.button.y,
+                        ui_dimensions.window_height, ui_dimensions.context_height);
+                    context->ProcessMouseMove(x, y, keymodifierstate());
+                    if(!motion && (event.button.button == SDL_BUTTON_LEFT ||
+                                   event.button.button == SDL_BUTTON_RIGHT))
+                        scoreboard_model.button(x, y, event.type == SDL_MOUSEBUTTONDOWN,
+                            event.button.button == SDL_BUTTON_RIGHT);
+                    return true;
+                }
+                case SDL_MOUSEWHEEL:
+                    scoreboard_model.scroll(float(event.wheel.y));
+                    return true;
+                default: break;
+            }
+        }
+
         if(!active_screen && demo_player.receivesinput())
         {
             switch(event.type)
@@ -1503,7 +1551,7 @@ namespace cowui
         social::tick();
         console_model.update();
 
-        const bool player_input = demo_player.receivesinput();
+        const bool player_input = !scoreboard_model.pinned() && demo_player.receivesinput();
         if(demo_player_input_active && !player_input)
             context->ProcessMouseLeave();
         demo_player_input_active = player_input;
@@ -1558,7 +1606,7 @@ namespace cowui
         // rates. Geometry is still rendered every frame; only model/style
         // reconciliation is capped. Interactive screens and pointer-driven
         // demo playback remain uncapped.
-        if(!active_screen && !player_input)
+        if(!active_screen && !player_input && !scoreboard_model.pinned())
         {
             const Uint64 now = SDL_GetPerformanceCounter();
             const Uint64 interval = SDL_GetPerformanceFrequency() / 120;
@@ -1580,6 +1628,7 @@ namespace cowui
             frame_stats.model_update_us = elapsedmicroseconds(
                 model_begin, context_begin);
         context->Update(false);
+        scoreboard_model.positionmenu();
         if(profiling_enabled)
             frame_stats.context_update_us = elapsedmicroseconds(
                 context_begin, SDL_GetPerformanceCounter());
@@ -1681,6 +1730,7 @@ namespace cowui
         if(!screen)
             return false;
 
+        scoreboard_model.close();
         if(active_screen == screen)
         {
             if(id == ScreenId::Settings)
@@ -2155,6 +2205,12 @@ namespace cowui
     {
         if(frag_feedback_ready)
             frag_feedback_model.sync(snapshot);
+    }
+
+    bool scoreboardtab()
+    {
+        return initialized && context && !active_screen && sauerinput::canclosemenu() &&
+            scoreboard_model.tab(SDL_GetTicks());
     }
 
     bool setscoreboardvisible(bool value)

@@ -334,7 +334,7 @@ namespace game
             if(teamskins || m_teammode) team = isteam(player1->team, d->team) ? 1 : 2;
             renderplayer(d, getplayermodelinfo(d), team, 1, mainpass);
             if(showhighlights && d->state == CS_ALIVE &&
-               (social::clientmarks(d->clientnum) & social::Highlight)) highlighted.add(d);
+               (social::clientmarks(d->clientnum) & (social::Highlight | social::TemporaryHighlight))) highlighted.add(d);
 
             vec dir = vec(d->o).sub(camera1->o);
             float dist = dir.magnitude();

@@ -3,7 +3,8 @@
 // Engine boundary: names are exact, case-sensitive Cube bytes.
 namespace social
 {
-    enum Mark { Friend = 1, Highlight = 2 };
+    enum Mark { Friend = 1, Highlight = 2, TemporaryHighlight = 4 };
+    constexpr int SavedMarks = Friend | Highlight;
     struct Preference
     {
         char name[16];
@@ -21,6 +22,7 @@ namespace social
     void tick();
     int marks(const char *name);
     int clientmarks(int cn);
+    bool ignored(int cn);
     bool toggleclient(int cn, const char *name, int mark);
     bool toggle(const char *name, int mark);
     bool rename(const char *name, const char *replacement);

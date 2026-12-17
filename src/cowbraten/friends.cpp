@@ -45,7 +45,7 @@ namespace social
         {
             Preference p = {};
             if(sscanf(line, "%d %lld %15s", &p.marks, &p.seen, p.name) == 3 &&
-               p.marks > 0 && p.marks <= (Friend|Highlight) && p.seen >= 0 &&
+               p.marks > 0 && p.marks <= SavedMarks && p.seen >= 0 &&
                valid(p.name) && find(p.name) < 0) records.insert(position(p.name), p);
         }
         delete file;
@@ -80,19 +80,28 @@ namespace social
         return count;
     }
 
+    bool ignored(int cn) { return game::isignored(cn); }
+
     int clientmarks(int cn)
     {
         fpsent *d = game::getclient(cn);
         if(!d || d == game::player1 || d->aitype != AI_NONE) return 0;
         const int value = marks(d->name);
-        return value && matches(d->name) == 1 ? value : 0;
+        const int saved = value && matches(d->name) == 1 ? value : 0;
+        return saved | (d->temporaryhighlight ? TemporaryHighlight : 0);
     }
 
     bool toggleclient(int cn, const char *name, int mark)
     {
         fpsent *d = game::getclient(cn);
-        if(!d || d == game::player1 || strcmp(name, d->name) || matches(name) != 1) return false;
-        if(!toggle(name, mark)) return false;
+        if(!d || d == game::player1 || d->aitype != AI_NONE || strcmp(name, d->name)) return false;
+        if(mark == TemporaryHighlight)
+        {
+            if(game::demoplayback || (clientmarks(cn) & Highlight)) return false;
+            d->temporaryhighlight = !d->temporaryhighlight;
+            return true;
+        }
+        if(matches(name) != 1 || !toggle(name, mark)) return false;
         if(game::remote && !game::demoplayback) seen(name);
         return true;
     }
@@ -109,6 +118,10 @@ namespace social
             records.insert(i, p);
         }
         records[i].marks ^= mark;
+        // Promoting a temporary highlight replaces it, including from the Friends screen.
+        if(mark == Highlight && (records[i].marks & Highlight))
+            loopv(game::players) if(!strcmp(game::players[i]->name, name))
+                game::players[i]->temporaryhighlight = false;
         if(!records[i].marks) records.remove(i);
         dirty = true;
         return save();
@@ -130,7 +143,7 @@ namespace social
     {
         // Only a continuous live connection is evidence of a name change.
         // Never link players by a recycled CN, IP prefix or a demo recording.
-        if(!game::remote || game::demoplayback || !clientmarks(cn) || matches(replacement)) return;
+        if(!game::remote || game::demoplayback || !(clientmarks(cn) & SavedMarks) || matches(replacement)) return;
         seen(game::getclient(cn)->name);
         rename(game::getclient(cn)->name, replacement);
     }
@@ -152,7 +165,7 @@ namespace social
             loopv(game::players)
             {
                 fpsent *d = game::players[i];
-                if(d->aitype == AI_NONE && clientmarks(d->clientnum)) seen(d->name);
+                if(d->aitype == AI_NONE && (clientmarks(d->clientnum) & SavedMarks)) seen(d->name);
             }
         if(dirty && totalmillis-flushed >= 60000) { save(); flushed = totalmillis; }
     }

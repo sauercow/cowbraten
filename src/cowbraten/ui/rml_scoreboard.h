@@ -5,6 +5,7 @@
 #include <RmlUi/Core/Types.h>
 
 #include <vector>
+#include "sauer_scoreboard_bridge.h"
 
 namespace Rml { class Context; class ElementDocument; }
 
@@ -20,14 +21,38 @@ namespace cowui
         void request(bool value);
         void update(bool menu_active);
         void scroll(float wheel_delta);
+        bool tab(unsigned now);
+        bool pinned() const { return fixed; }
+        void close();
+        void button(int x, int y, bool down, bool right);
+        void positionmenu();
         bool visible() const { return document_visible; }
 
     private:
+        struct Choice
+        {
+            int index;
+            Rml::String label, icon, command;
+            bool danger;
+        };
+        void dismiss(bool clear_selection = true);
+        void buildchoices(bool administration);
+        void choose(int index);
+        int hit(int x, int y, bool &choice) const;
+        std::vector<Choice> choices;
+        sauerscoreboard::Target target;
+        Rml::String target_title, target_detail, selected_cn;
+        bool fixed = false, popup = false;
+        bool pressed_right = false, pressed_choice = false, composing = false;
+        unsigned last_tab = 0;
+        int pressed = -1, menu_x = 0, menu_y = 0;
+        int last_x = -1, last_y = -1;
+
         struct Row
         {
             int group_index = 0;
             bool group_first = false, local = false, spectator = false;
-            bool starred = false;
+            bool starred = false, ignored = false;
             bool dead = false, privileged = false;
             bool good_team = false, evil_team = false;
             Rml::String group_title, name, role;

@@ -5,6 +5,8 @@
 #include "rml_action.h"
 #include "scoreboard_api.h"
 #include "ui.h"
+#include "sauer_input_bridge.h"
+#include <algorithm>
 
 #include <RmlUi/Core/Context.h>
 #include <RmlUi/Core/Element.h>
@@ -12,6 +14,7 @@
 
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 
 namespace cowui
 {
@@ -22,7 +25,7 @@ namespace cowui
             spectator == other.spectator && dead == other.dead &&
             privileged == other.privileged && good_team == other.good_team &&
             evil_team == other.evil_team && group_title == other.group_title &&
-            starred == other.starred &&
+            starred == other.starred && ignored == other.ignored &&
             name == other.name && role == other.role && flags == other.flags &&
             frags == other.frags && vs == other.vs && deaths == other.deaths &&
             suicides == other.suicides && kpd == other.kpd &&
@@ -49,6 +52,7 @@ namespace cowui
                 row.RegisterMember("good_team", &Row::good_team) &&
                 row.RegisterMember("evil_team", &Row::evil_team) &&
                 row.RegisterMember("group_title", &Row::group_title) &&
+                row.RegisterMember("ignored", &Row::ignored) &&
                 row.RegisterMember("starred", &Row::starred) &&
                 row.RegisterMember("name", &Row::name) &&
                 row.RegisterMember("role", &Row::role) &&
@@ -65,7 +69,21 @@ namespace cowui
                 row.RegisterMember("pj", &Row::pj) &&
                 row.RegisterMember("client_num", &Row::client_num);
         else valid = false;
-        valid = valid && constructor.RegisterArray<std::vector<Row>>() &&
+        if(auto item = constructor.RegisterStruct<Choice>())
+            valid = valid && item.RegisterMember("index", &Choice::index) &&
+                item.RegisterMember("label", &Choice::label) &&
+                item.RegisterMember("icon", &Choice::icon) &&
+                item.RegisterMember("danger", &Choice::danger);
+        else valid = false;
+        valid = valid && constructor.RegisterArray<std::vector<Choice>>() &&
+            constructor.Bind("choices", &choices) &&
+            constructor.Bind("pinned", &fixed) &&
+            constructor.Bind("popup", &popup) &&
+            constructor.Bind("selected_cn", &selected_cn) &&
+            constructor.Bind("composing", &composing) &&
+            constructor.Bind("target_title", &target_title) &&
+            constructor.Bind("target_detail", &target_detail) &&
+            constructor.RegisterArray<std::vector<Row>>() &&
             constructor.Bind("rows", &rows) &&
             constructor.Bind("left_team_rows", &left_team_rows) &&
             constructor.Bind("right_team_rows", &right_team_rows) &&
@@ -101,6 +119,8 @@ namespace cowui
 
     void RmlScoreboard::shutdown(Rml::Context *old_context)
     {
+        close();
+        last_tab = 0;
         if(document) document->Close();
         document = nullptr;
         document_visible = requested = false;
@@ -145,8 +165,193 @@ namespace cowui
 
     void RmlScoreboard::request(bool value)
     {
+        // Respawns close the hold-to-view overlay, not a manually pinned one.
+        if(fixed && !value) return;
         requested = value;
         if(!value) setvisible(false);
+    }
+
+    bool RmlScoreboard::tab(unsigned now)
+    {
+        const bool twice = last_tab && now - last_tab <= 300;
+        last_tab = twice ? 0 : now;
+        if(!twice || !loaddocument()) return false;
+        context->PullDocumentToFront(document);
+        sauerinput::beginmenu();
+        fixed = true;
+        model.DirtyVariable("pinned");
+        sauerscoreboard::show(true);
+        return true;
+    }
+
+    void RmlScoreboard::close()
+    {
+        if(!fixed) return;
+        fixed = false;
+        model.DirtyVariable("pinned");
+        dismiss();
+        context->ProcessMouseLeave();
+        sauerinput::endmenu();
+        sauerscoreboard::show(false);
+    }
+
+    void RmlScoreboard::dismiss(bool clear_selection)
+    {
+        if(clear_selection)
+        {
+            target = {};
+            selected_cn.clear();
+            model.DirtyVariable("selected_cn");
+        }
+        last_x = last_y = -1;
+        pressed = -1;
+        popup = false;
+        model.DirtyVariable("popup");
+    }
+
+    void RmlScoreboard::buildchoices(bool administration)
+    {
+        choices.clear();
+        auto add = [&](const char *label, const char *icon, const char *command, bool danger = false)
+        {
+            choices.push_back({int(choices.size()), label,
+                Rml::String("cb-ico cb-ico--sm cb-ico-") + icon, command, danger});
+        };
+        if(administration)
+        {
+            add("Back", "arrow-left", "back");
+            add(target.spectator ? "Unspectate" : "Spectate", "eye",
+                target.spectator ? "/spectator 0 %d" : "/spectator 1 %d");
+            if(target.teams) add("Change team", "team-switch", "/setteam %d ");
+            add(target.master ? "Take master" : "Give master", "crown",
+                target.master ? "/setmaster 0 %d" : "/setmaster 1 %d");
+            add("Kick", "user-x", "/kick %d ", true);
+        }
+        else
+        {
+            if(target.human)
+            {
+                if(!target.self) add("Private message", "pencil", "/#pm %d ");
+                add("Stats", "activity", "/#stats %d");
+                add("GeoIP", "globe", "/#geoip %d");
+                add("WhoIs", "info", "/#whois %d");
+            }
+            if(target.can_follow) add("Follow", "eye", "/follow %d");
+            if(target.human && !target.self)
+            {
+                const bool saved = target.marks & social::Friend;
+                const bool marked = target.marks & social::Highlight;
+                add(saved ? "Remove friend" : "Add friend", saved ? "user-minus" : "user-plus",
+                    saved ? "/removefriend %d" : "/addfriend %d");
+                add(marked ? "Unhighlight" : "Highlight", marked ? "star-off" : "star",
+                    marked ? "/unhighlight %d" : "/highlight %d");
+                if(!marked)
+                {
+                    const bool temporary = target.marks & social::TemporaryHighlight;
+                    add(temporary ? "Clear temporary highlight" : "Temporary highlight", "timer",
+                        temporary ? "/untemphighlight %d" : "/temphighlight %d");
+                }
+                add(target.ignored ? "Unignore" : "Ignore", target.ignored ? "volume-2" : "volume-x",
+                    target.ignored ? "/unignore %d" : "/ignore %d");
+            }
+            if(target.can_manage) add("Administration", "shield", "admin");
+        }
+        popup = !choices.empty();
+        model.DirtyVariable("choices");
+        model.DirtyVariable("popup");
+    }
+
+    void RmlScoreboard::choose(int index)
+    {
+        if(index < 0 || index >= int(choices.size()) || !sauerscoreboard::current(target))
+        {
+            dismiss();
+            return;
+        }
+        const auto &command = choices[index].command;
+        if(command == "admin" || command == "back")
+        {
+            buildchoices(command == "admin");
+            return;
+        }
+        sauerscoreboard::Draft draft;
+        draft.target = target;
+        std::snprintf(draft.prefix, sizeof(draft.prefix), command.c_str(), target.cn);
+        dismiss(false);
+        sauerscoreboard::prepare(draft);
+    }
+
+    // Resolve the whole row, including nested icons, names and stat cells.
+    int RmlScoreboard::hit(int x, int y, bool &choice) const
+    {
+        auto *element = context->GetElementAtPoint({float(x), float(y)}, nullptr, document);
+        for(; element && element != document; element = element->GetParentNode())
+        {
+            if(popup && element->HasAttribute("choice"))
+            {
+                choice = true;
+                return element->GetAttribute<int>("choice", -1);
+            }
+            if(element->HasAttribute("cn"))
+                return element->GetAttribute<int>("cn", -1);
+        }
+        return -1;
+    }
+
+    void RmlScoreboard::button(int x, int y, bool down, bool right)
+    {
+        // Keep the draft tied to the highlighted player until Enter or Esc.
+        if(!fixed || !document_visible || sauerinput::commandlineactive()) return;
+        bool choice = false;
+        const int item = hit(x, y, choice);
+        if(down)
+        {
+            pressed = item;
+            pressed_right = right;
+            pressed_choice = choice;
+            return;
+        }
+        const bool clicked = pressed == item && pressed_right == right && pressed_choice == choice;
+        pressed = -1;
+        if(!clicked) return;
+        if(choice)
+        {
+            if(!right) choose(item);
+            return;
+        }
+        dismiss();
+        if(item < 0 || !sauerscoreboard::targetinfo(item, target)) return;
+        selected_cn = std::to_string(item);
+        model.DirtyVariable("selected_cn");
+        if(!right) return;
+
+        menu_x = x;
+        menu_y = y;
+        target_title = plain_cube_text(target.name) + "   /   CN " + selected_cn;
+        target_detail = target.spectator ? "Spectator" : "Player";
+        if(target.teams && !target.spectator && *target.team)
+            target_detail += "   /   " + plain_cube_text(target.team);
+        if(target.master) target_detail += "   /   Master";
+        if(target.ignored) target_detail += "   /   Ignored";
+        model.DirtyVariable("target_title");
+        model.DirtyVariable("target_detail");
+        buildchoices(false);
+    }
+
+    void RmlScoreboard::positionmenu()
+    {
+        if(!popup || !document) return;
+        auto *menu = document->GetElementById("score-actions");
+        if(!menu) return;
+        const auto size = context->GetDimensions();
+        const int x = std::max(4, std::min(menu_x + 8, size.x - int(menu->GetOffsetWidth()) - 6));
+        const int y = std::max(4, std::min(menu_y, size.y - int(menu->GetOffsetHeight()) - 6));
+        if(x == last_x && y == last_y) return;
+        menu->SetProperty("left", std::to_string(x) + "px");
+        menu->SetProperty("top", std::to_string(y) + "px");
+        last_x = x;
+        last_y = y;
+        document->UpdateDocument();
     }
 
     static Rml::String damage_text(float value)
@@ -220,6 +425,7 @@ namespace cowui
             row.privileged = player.privilege != 0;
             row.good_team = player.group_name == "good";
             row.evil_team = player.group_name == "evil";
+            row.ignored = social::ignored(player.client_num);
             row.starred = social::clientmarks(player.client_num) != 0;
             row.name = plain_cube_text(player.name);
             row.role = player.privilege >= 2 ? "ADMIN" :
@@ -297,6 +503,24 @@ namespace cowui
 
     void RmlScoreboard::update(bool menu_active)
     {
+        if(fixed && (menu_active || !sauerinput::canclosemenu())) close();
+        const bool typing = fixed && sauerinput::commandlineactive();
+        if(composing != typing)
+        {
+            composing = typing;
+            model.DirtyVariable("composing");
+        }
+        if(target.cn >= 0 && !sauerscoreboard::current(target)) dismiss();
+        if(popup)
+        {
+            sauerscoreboard::Target live;
+            if(!sauerscoreboard::targetinfo(target.cn, live) ||
+               target.human != live.human || std::strcmp(target.team, live.team) ||
+               target.can_manage != live.can_manage || target.spectator != live.spectator ||
+               target.master != live.master || target.can_follow != live.can_follow ||
+               target.teams != live.teams || target.marks != live.marks || target.ignored != live.ignored)
+                dismiss();
+        }
         const bool should_show = requested && !menu_active;
         if(should_show) sync();
         setvisible(should_show);
@@ -305,6 +529,12 @@ namespace cowui
     void RmlScoreboard::scroll(float wheel_delta)
     {
         if(!document_visible || !document || wheel_delta == 0.0f) return;
+        if(popup)
+        {
+            if(auto *menu = document->GetElementById("score-actions"))
+                menu->SetScrollTop(menu->GetScrollTop() - wheel_delta * 40.0f);
+            return;
+        }
         if(Rml::Element *list = document->GetElementById("scoreboard-scroll"))
             list->SetScrollTop(list->GetScrollTop() - wheel_delta * 64.0f);
     }

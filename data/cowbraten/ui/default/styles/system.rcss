@@ -212,6 +212,7 @@
 .admin-role .cb-ico { width: 13dp; height: 13dp; }
 .admin-role.is-master, .admin-client-actions button.is-master { color: #F9C974; }
 .admin-role .cb-ico, .admin-client-actions .is-master .cb-ico, .admin-client-name .cb-ico { image-color: #F9C974; }
+.admin-client-name .cb-ico-volume-x { flex: none; image-color: #FF818B; }
 .admin-client-actions { flex: none; gap: 7dp; }
 .admin-client-actions button
 {

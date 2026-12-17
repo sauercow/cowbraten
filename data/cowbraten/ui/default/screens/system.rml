@@ -81,6 +81,8 @@
                             <div class="admin-client-name">
                                 <strong>{{ client.name }}</strong>
                                 <small data-if="client.local">You</small>
+                                <i data-if="client.ignored" class="cb-ico cb-ico-volume-x cb-ico--sm"></i>
+                                <i data-if="client.temporary" class="cb-ico cb-ico-timer cb-ico--sm"></i>
                                 <i data-if="client.marked" class="cb-ico cb-ico-star cb-ico--sm"></i>
                             </div>
                             <div class="admin-meta">
@@ -101,6 +103,10 @@
                                 <button data-event-click="player_action(client.client_num, 2)">
                                     <i class="cb-ico cb-ico--sm" data-class-cb-ico-star-off="client.marked" data-class-cb-ico-star="!client.marked"></i>
                                     <span>{{ client.marked ? 'Unhighlight' : 'Highlight' }}</span>
+                                </button>
+                                <button data-if="!client.marked" data-event-click="player_action(client.client_num, 4)">
+                                    <i class="cb-ico cb-ico-timer cb-ico--sm"></i>
+                                    <span>{{ client.temporary ? 'Clear temporary highlight' : 'Temporary highlight' }}</span>
                                 </button>
                             </div>
                             <div class="admin-client-actions" data-if="selected_player != client.client_num">

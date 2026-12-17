@@ -5,6 +5,29 @@ namespace cowui
 {
     namespace sauerscoreboard
     {
+        struct Target
+        {
+            int cn = -1;
+            unsigned serial = 0;
+            char name[32] = {};
+            char team[16] = {};
+            bool self = false, spectator = false, master = false, ignored = false;
+            bool can_follow = false, can_manage = false, teams = false, human = false;
+            int marks = 0;
+        };
+
+        struct Draft
+        {
+            Target target;
+            char prefix[64] = {};
+        };
+
+        bool targetinfo(int cn, Target &target);
+        bool current(const Target &target);
+        void show(bool visible);
+        void prepare(const Draft &draft);
+        bool submit(const Draft &draft, const char *line);
+
         struct State
         {
             const char *server_name;

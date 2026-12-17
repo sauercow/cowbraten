@@ -2,6 +2,7 @@
 
 #include "engine.h"
 #include "ui/ui.h"
+#include "ui/sauer_scoreboard_bridge.h"
 
 #define MAXCONLINES 1000
 struct cline { char *line; int type, outtime; };
@@ -13,6 +14,7 @@ char *commandaction = NULL, *commandprompt = NULL;
 enum { CF_COMPLETE = 1<<0, CF_EXECUTE = 1<<1, CF_GAMECOMPLETE = 1<<2 };
 int commandflags = 0, commandpos = -1;
 static int commandchatmode = 0;
+static cowui::sauerscoreboard::Draft playerdraft;
 
 VARFP(maxcon, 10, 200, MAXCONLINES, { while(conlines.length() > maxcon) delete[] conlines.pop().line; });
 
@@ -317,6 +319,7 @@ bool cleardefaultkeybind(const char *key, const char *action)
 
 void inputcommand(char *init, char *action = NULL, char *prompt = NULL, const char *flags = NULL) // turns input to the command line on or off
 {
+    playerdraft = {};
     commandmillis = init ? totalmillis : -1;
     commandchatmode = init && action && strstr(action, "sayteam") ? 2 : 0;
     textinput(commandmillis >= 0, TI_CONSOLE);
@@ -336,6 +339,15 @@ void inputcommand(char *init, char *action = NULL, char *prompt = NULL, const ch
         case 's': commandflags |= CF_COMPLETE|CF_EXECUTE; break;
     }
     if(init && init[0] == '/') commandflags |= CF_COMPLETE|CF_EXECUTE;
+}
+
+void cowui::sauerscoreboard::prepare(const Draft &draft)
+{
+    string prefix;
+    copystring(prefix, draft.prefix);
+    inputcommand(prefix);
+    commandchatmode = 3;
+    playerdraft = draft;
 }
 
 ICOMMAND(saycommand, "C", (char *init), {
@@ -684,6 +696,8 @@ bool consolekey(int code, bool isdown)
 
     if(isdown)
     {
+        if(playerdraft.target.cn >= 0 &&
+           (code == SDLK_UP || code == SDLK_DOWN || code == SDLK_TAB)) return true;
         switch(code)
         {
             case SDLK_RETURN:
@@ -780,6 +794,16 @@ bool consolekey(int code, bool isdown)
     {
         if(code==SDLK_RETURN || code==SDLK_KP_ENTER)
         {
+            // Drafts are bound to a live connection. Never replay them from history.
+            if(playerdraft.target.cn >= 0)
+            {
+                if(commandbuf[0] && !cowui::sauerscoreboard::submit(playerdraft, commandbuf))
+                    return true;
+                histpos = history.length();
+                inputcommand(NULL);
+                resetcomplete();
+                return true;
+            }
             hline *h = NULL;
             if(commandbuf[0])
             {
@@ -830,6 +854,8 @@ void processkey(int code, bool isdown, int modstate)
         if(!consolekey(code, isdown) && !game::keyevent(code, isdown, modstate))
         {
             if(modstate&KMOD_GUI) return;
+            if(haskey && isdown && code == SDLK_TAB && !strcmp(getbindaction(*haskey), "showscores") &&
+               cowui::scoreboardtab()) return;
             if(haskey) execbind(*haskey, isdown);
         }
     }

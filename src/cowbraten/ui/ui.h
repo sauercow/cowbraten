@@ -130,6 +130,7 @@ namespace cowui
     bool ownsplaybackcursor();
     // Returns false when RmlUi is unavailable so gameplay can retain the
     // legacy g3d scoreboard as a safe fallback.
+    bool scoreboardtab();
     bool setscoreboardvisible(bool value);
     void consoleline(int type, const char *text);
     void clearconsole();

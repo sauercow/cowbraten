@@ -315,6 +315,8 @@ body
     image-color: #AEB9C4;
 }
 
+.score-player-icon.cb-ico-volume-x { image-color: #FF818B; }
+
 .score-local-dot
 {
     display: block;
@@ -834,3 +836,81 @@ body
     flex: none;
     image-color: #FFD057;
 }
+
+.scoreboard-overlay.is-pinned
+{
+    box-sizing: border-box;
+    padding-bottom: 60dp;
+}
+.scoreboard-overlay.can-select .scoreboard-player:hover,
+.scoreboard-overlay.can-select .scoreboard-spectator:hover
+{
+    background-color: #224467EF;
+    border-color: var(--color-primary-hover);
+    color: #FFFFFF;
+}
+.scoreboard-overlay.is-pinned .scoreboard-player.is-selected,
+.scoreboard-overlay.is-pinned .scoreboard-spectator.is-selected
+{
+    background-color: #174875F5;
+    border-color: #72BEFF;
+    color: #FFFFFF;
+}
+.scoreboard-footer .score-pinned { color: var(--color-primary-hover); }
+.scoreboard-footer .score-pinned i { image-color: var(--color-primary-hover); }
+
+.score-actions
+{
+    position: absolute;
+    z-index: 10;
+    box-sizing: border-box;
+    display: block;
+    width: 17rem;
+    max-width: 96%;
+    max-height: 96%;
+    overflow-y: auto;
+    padding: 6dp;
+    background-color: #10171FFB;
+    border: 1dp #486381;
+    border-radius: 7dp;
+}
+.score-action-title, .score-action-note
+{
+    display: block;
+    padding: 9dp 10dp;
+    font-size: 0.75rem;
+    color: var(--color-primary-hover);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.score-action-title { padding-bottom: 2dp; font-weight: bold; }
+.score-action-detail
+{
+    display: block;
+    padding: 0 10dp 8dp;
+    border-bottom: 1dp #344657;
+    margin-bottom: 4dp;
+    font-size: 0.6875rem;
+    color: var(--color-text-muted);
+}
+.score-action-note { border-top: 1dp #344657; margin-top: 4dp; color: var(--color-text-muted); font-size: 0.6875rem; }
+.score-action
+{
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 12dp;
+    width: 100%;
+    height: 2.1rem;
+    padding: 0 10dp;
+    border-radius: 4dp;
+    color: var(--color-text);
+    font-family: var(--font-interface);
+    font-size: 0.8125rem;
+}
+.score-action .cb-ico { image-color: #89B5DE; }
+.score-action:hover { background-color: #214871; color: #FFFFFF; }
+.score-action.is-danger { color: #FF949C; }
+.score-action.is-danger .cb-ico { image-color: #FF949C; }
+.score-action.is-danger:hover { background-color: #612832; }
