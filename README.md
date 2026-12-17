@@ -2,18 +2,20 @@
 
 This repository contains **cowbraten**, a standalone-branded fork of [p1xbraten](https://github.com/sauerbraten/p1xbraten) with a native RmlUi interface and additional demo playback, HUD, crosshair, sound, and quality-of-life features. It retains p1xbraten network detection compatibility while versioning and packaging cowbraten separately.
 
-Current fork version: **1.1.0-rc.4**, based on **p1xbraten 9.0.0**. See the [changelog](./CHANGELOG.md) for release highlights and the [RmlUi status document](./RMLUI_ROADMAP.md) for implementation details and remaining release work.
+Current fork version: **1.1.0-rc.5**, based on **p1xbraten 9.0.0**. See the [changelog](./CHANGELOG.md) for release highlights and the [RmlUi status document](./RMLUI_ROADMAP.md) for implementation details and remaining release work.
 
 ## Release plan
 
 - **1.0.1** is the stable classic-interface line.
-- **1.1.0-rc.4** is the current RmlUi release candidate. It includes the complete 1.0.1 line, migrates ordinary legacy menu paths, and keeps only explicit engine and compatibility boundaries.
-- **1.1.0** stable is reserved for final cross-platform verification of the RC4 interface and packaging baseline.
+- **1.1.0-rc.5** is the current RmlUi release candidate. It includes the complete 1.0.1 line, migrates ordinary legacy menu paths, and keeps only explicit engine and compatibility boundaries.
+- **1.1.0** stable is reserved for final cross-platform verification of the RC5 interface and packaging baseline.
 - All of these lines continue to report p1xbraten 9.0.0 compatibility and keep the existing Sauerbraten network protocol and standard demo format.
 
-## 1.1.0-rc.4 highlights
+## 1.1.0-rc.5 highlights
 
-- New in RC4 — a native friends list, visibility-aware player highlights with a CTF-only option, configurable VS scores and flag events, and improved demo browsing and playback.
+- Double-tap **Tab** within 300 ms to pin the scoreboard. Click to select a player or spectator and right-click for actions. Choosing an action prepares a command. Press **Enter** to confirm or **Esc** to cancel. Press **Tab** to return to the game.
+- Use **Temporary highlight** to mark a player until either of you disconnects. **Highlight** saves the preference across sessions. A red muted speaker identifies ignored players.
+- The scoreboard lists every team by its server name. The Control Center groups moderation actions by player, and startup plays the Cowbraten soundtrack directly.
 - A native, responsive RmlUi interface for the normal player flow: identity, game setup, servers, demos, settings, administration, utilities, map editing, in-game menus, chat, console, and scoreboard.
 - A shared application shell, semantic icon set, alternate visual theme, independent interface/text scaling, and selectable **Legacy** or **Lato** interface typography. Legacy prefers Sauerbraten's own `packages/fonts/default.ttf`; a bundled Cube-complete fallback keeps all supported characters visible when that file is unavailable.
 - A rebuilt demo library with metadata, search and classification, favorites, recoverable trash, playback transport controls, and local demo visualization options including X-RAY and hitboxes.

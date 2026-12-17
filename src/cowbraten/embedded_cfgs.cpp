@@ -29,9 +29,9 @@ namespace game {
         loadinglegacymenustate = false;
     }
 
-    struct embeddedfile<17379> menus_cfg = {
+    struct embeddedfile<17401> menus_cfg = {
         "data/cowbraten/menus.cfg.gz",
-        0xa61c4d24,
+        0x91803637,
         {
             #include "../../data/cowbraten/menus.cfg.gz.xxd"
         }

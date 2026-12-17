@@ -2,7 +2,7 @@
 
 ## Release-candidate baseline
 
-Cowbraten **1.1.0-rc.4** is the current RmlUi release candidate. It contains the complete Cowbraten 1.0.1 maintenance history, the native interface described below, p1xbraten 9.0.0 detection compatibility, and the existing Sauerbraten network and standard demo format versions.
+Cowbraten **1.1.0-rc.5** is the current RmlUi release candidate. It contains the complete Cowbraten 1.0.1 maintenance history, the native interface described below, p1xbraten 9.0.0 detection compatibility, and the existing Sauerbraten network and standard demo format versions.
 
 Cowbraten **1.0.1** is the stable classic-interface release. Its rc.3 tag remains historical and immutable.
 
@@ -96,5 +96,5 @@ RC3 completes the target removal step: legacy *UI* declarations are not loaded b
 
 - Keep `cow-v1.0.1-rc.3` and all other RC tags immutable.
 - Keep the stable classic-interface tag `cow-v1.0.1` immutable.
-- Tag this work as `cow-v1.1.0-rc.4` only after its release commit is prepared and verified.
+- Tag this work as `cow-v1.1.0-rc.5` only after its release commit is prepared and verified.
 - Create `cow-v1.1.0` only after the stable-release gates above are complete.

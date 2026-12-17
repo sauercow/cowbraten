@@ -13,7 +13,7 @@ static void lockversion(const char *name)
 // The startup menu can open before configuration migration.
 const char *getcowbratenversion()
 {
-    const char *cowversion = "1.1.0-rc.4";
+    const char *cowversion = "1.1.0-rc.5";
     return cowversion;
 }
 

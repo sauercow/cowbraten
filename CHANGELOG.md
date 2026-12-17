@@ -1,5 +1,14 @@
 # Changelog
 
+## cowbraten 1.1.0-rc.5 — 2026-12-17
+
+- Double-tap Tab to pin the scoreboard. Select a player or spectator with a click and right-click to prepare a command. The scoreboard stays open while you type. Commands require Enter and are cancelled if the target changes or disconnects.
+- Show each team by its actual name and score, including matches with more than two teams. Keep the global score HUD unchanged.
+- Add temporary player highlights that last until either player disconnects. Indicate ignored players with a red muted speaker on the scoreboard and in the Control Center.
+- Reorganize server access and moderation controls, with labelled action icons and a master button that fits larger text.
+- Start the custom menu soundtrack directly without briefly playing the original track.
+- Refresh the bundled legacy menu so its VS and flag event controls match the source configuration.
+
 ## cowbraten 1.1.0-rc.4 — 2026-12-16
 
 - Include the menu soundtrack in the Windows and Linux packages and add a Windows ZIP with client and server binaries.
